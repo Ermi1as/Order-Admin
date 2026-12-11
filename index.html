@@ -1958,9 +1958,10 @@
         multInput.value = uCtrl.multiplier || spinCfg.negativeMultiplier || 2;
       }
 
-      const nextSel = document.getElementById('userNextSpinSelect');
-      nextSel.innerHTML = `<option value="">Auto (Weighted Random)</option>` +
-        spinCfg.prizes.map(p => `<option value="${p.id}" ${uCtrl.nextPrizeId === p.id ? 'selected' : ''}>Force Next Spin: ${p.label} (${p.type})</option>`).join('');
+      if (nextSel) {
+        nextSel.innerHTML = `<option value="">Auto (Weighted Random)</option>` +
+          spinCfg.prizes.map(p => `<option value="${p.id}" ${uCtrl.nextPrizeId === p.id ? 'selected' : ''}>Force Next Spin: ${p.label} (${p.type})</option>`).join('');
+      }
     }
 
     function renderAdminSpinPanel() {
@@ -2053,10 +2054,6 @@
       if (document.getElementById('userManualNegAmountInput')) {
         document.getElementById('userManualNegAmountInput').value = '';
       }
-
-      const spinCfg = getAdminSpinCfg();
-      spinCfg.negativeMultiplier = multVal;
-      saveAdminSpinCfg(spinCfg);
 
       window.__spinInputDirty = false;
       showToast(`Saved Spin Control for ${targetPhone}`);
