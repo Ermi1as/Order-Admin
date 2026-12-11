@@ -540,7 +540,7 @@
         </p>
 
         <label class="field-label" for="bannerFileInput">Upload Photos (Select 1 or multiple)</label>
-        <input type="file" id="bannerFileInput" accept="image/*" multiple class="field-input" style="padding:6px;">
+        <input type="file" id="bannerFileInput" accept="image/jpeg,image/png,image/webp,image/*" multiple class="field-input" style="padding:6px;">
 
         <label class="field-label" for="bannerUrlInput">Or Add Image URL</label>
         <div style="display:flex;gap:8px;margin-bottom:12px;">
@@ -798,9 +798,12 @@
           }
           const prevBal = Number(users[targetPhone].balance || parseFloat(localStorage.getItem(`userBalance_${targetPhone}`) || '0') || 0);
           const newBal = +(prevBal + Number(item.amount)).toFixed(2);
+          const nowTs = Date.now();
           users[targetPhone].balance = newBal;
+          users[targetPhone].balanceUpdatedAt = nowTs;
           localStorage.setItem('registeredUsers', JSON.stringify(users));
           localStorage.setItem(`userBalance_${targetPhone}`, newBal.toFixed(2));
+          localStorage.setItem(`userBalanceTs_${targetPhone}`, String(nowTs));
         }
         if (!targetPhone || targetPhone === localStorage.getItem('userPhone')) {
           let bal = parseFloat(localStorage.getItem('userBalance') || '0');
@@ -877,13 +880,16 @@
       if (input === null) return;
       const val = parseFloat(input);
       if (isNaN(val) || val < 0) { showToast('Invalid balance amount'); return; }
+      const nowTs = Date.now();
       if (!users[phone]) {
-        users[phone] = { inviteCode: '849201', balance: val, earnings: 0, blocked: false, createdAt: new Date().toLocaleString() };
+        users[phone] = { inviteCode: '849201', balance: val, balanceUpdatedAt: nowTs, earnings: 0, blocked: false, createdAt: new Date().toLocaleString() };
       } else {
         users[phone].balance = val;
+        users[phone].balanceUpdatedAt = nowTs;
       }
       localStorage.setItem('registeredUsers', JSON.stringify(users));
       localStorage.setItem(`userBalance_${phone}`, val.toFixed(2));
+      localStorage.setItem(`userBalanceTs_${phone}`, String(nowTs));
       if (phone === localStorage.getItem('userPhone')) {
         localStorage.setItem('userBalance', val.toFixed(2));
       }
@@ -1102,24 +1108,36 @@
 
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const maxW = 720;
-            const scale = Math.min(1, maxW / img.width);
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxW = 860;
+            const scale = Math.min(1, maxW / (img.width || maxW));
             const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
             const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+            URL.revokeObjectURL(objectUrl);
+            resolve(dataUrl);
+          } catch (err) {
+            URL.revokeObjectURL(objectUrl);
+            reject(err);
+          }
         };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          // Fallback to FileReader if createObjectURL fails on an older WebView
+          const reader = new FileReader();
+          reader.onload = (ev) => resolve(ev.target.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        };
+        img.src = objectUrl;
       });
     }
 
@@ -1162,14 +1180,21 @@
     document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      showToast(`Processing ${files.length} photo(s)...`);
+      showToast(`Uploading ${files.length} photo(s)...`);
       try {
-        const compressed = await Promise.all(files.map(compressImageFile));
+        const compressed = [];
+        for (const f of files) {
+          const dataUrl = await compressImageFile(f);
+          compressed.push(dataUrl);
+        }
         const list = getBannerList();
         saveBannerList([...list, ...compressed]);
-        showToast(`Added ${compressed.length} photo(s)`);
+        if (window.AppBridge && typeof window.AppBridge.pushAllNow === 'function') {
+          await window.AppBridge.pushAllNow();
+        }
+        showToast(`Uploaded & synced ${compressed.length} photo(s)`);
       } catch (err) {
-        showToast('Could not process image(s)');
+        showToast('Upload failed — try a smaller image');
       }
       e.target.value = '';
     });
