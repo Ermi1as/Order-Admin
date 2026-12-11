@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Withdrawal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #f5f7fb;
+    position: relative;
+    padding-bottom: 85px;
+    color: #1e293b;
+  }
+
+  .topbar {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+  }
+
+  .back-btn {
+    position: absolute;
+    left: 14px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  /* Blue Current Balance Card */
+  .balance-hero {
+    margin: 14px 14px 10px;
+    border-radius: 12px;
+    padding: 18px 18px 20px;
+    background: linear-gradient(135deg, #0095ff 0%, #16a3fa 100%);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 149, 255, 0.22);
+  }
+
+  .balance-hero-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    opacity: 0.95;
+  }
+
+  .balance-hero-val {
+    font-size: 26px;
+    font-weight: bold;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  /* Amount Section */
+  .amount-section {
+    padding: 12px 16px 10px;
+  }
+
+  .amount-title {
+    font-size: 14px;
+    color: #1e293b;
+    margin-bottom: 10px;
+  }
+
+  .amount-input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: 28px "Times New Roman", Times, serif;
+    color: #0f172a;
+    margin-bottom: 10px;
+  }
+  .amount-input::placeholder {
+    color: #64748b;
+  }
+
+  .amount-subrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #94a3b8;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .all-wd-btn {
+    background: none;
+    border: 0;
+    color: #d4a359;
+    font: 12px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+
+  /* Simplified 2-Field White Card: Payment Method & Account Number Only */
+  .bank-card {
+    background: #ffffff;
+    margin-top: 6px;
+    padding: 6px 16px;
+  }
+
+  .bank-row {
+    padding: 15px 0;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .bank-row:last-child {
+    border-bottom: 0;
+  }
+
+  .bank-label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+
+  .bank-input, .bank-select {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    text-align: right;
+    font: 14px "Times New Roman", Times, serif;
+    color: #0f172a;
+    background: transparent;
+  }
+  .bank-input::placeholder {
+    color: #94a3b8;
+  }
+
+  /* Tips Text */
+  .tips-box {
+    padding: 14px 16px 18px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #94a3b8;
+  }
+
+  /* Confirm Button */
+  .confirm-wrap {
+    padding: 0 16px 20px;
+  }
+
+  .confirm-btn {
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    font: bold 15px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+  .confirm-btn:active {
+    opacity: 0.9;
+  }
+
+  /* Withdrawal Records List */
+  .records-section {
+    padding: 4px 16px 16px;
+  }
+
+  .records-heading {
+    font-size: 15px;
+    font-weight: bold;
+    color: #0f172a;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .wd-record-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+
+  .wd-rec-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .wd-rec-id {
+    font-size: 13px;
+    font-weight: bold;
+    color: #0f172a;
+  }
+
+  .wd-status-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .st-processing {
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .st-approved {
+    background: #ecfdf5;
+    color: #16a34a;
+  }
+  .st-rejected {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+
+  .wd-rec-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .wd-rec-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .empty-wd {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 380px;
+    height: 58px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 15;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 11px;
+  }
+  .nav-item.active { color: #3b82f6; }
+
+  .nav-center-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-center-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #38a3f8;
+    border: 4px solid #fff;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -22px;
+    color: #fff;
+  }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <script src="db-sync.js"></script>
+  <main class="screen">
+    <header class="topbar">
+      <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
+      <span>Withdrawal</span>
+    </header>
+
+    <section class="balance-hero">
+      <div class="balance-hero-label">Current balance</div>
+      <div class="balance-hero-val" id="currentBalanceVal">0.00</div>
+    </section>
+
+    <section class="amount-section">
+      <div class="amount-title">Enter the amount</div>
+      <input type="number" id="wdAmountInput" class="amount-input" placeholder="0.00" min="1" step="any">
+      <div class="amount-subrow">
+        <span>Actual amount on account: &nbsp;<span id="actualAmountVal">0.00</span></span>
+        <button type="button" class="all-wd-btn" id="allWithdrawalsBtn">All withdrawals</button>
+      </div>
+    </section>
+
+    <!-- Dynamic Payment Method, Sub-Option / Agent Name, and Account Number -->
+    <section class="bank-card">
+      <div class="bank-row">
+        <label class="bank-label" for="wdPaymentMethod">Payment method</label>
+        <select id="wdPaymentMethod" class="bank-select"></select>
+      </div>
+
+      <div class="bank-row" id="subSelectRow">
+        <label class="bank-label" id="subSelectLabel" for="wdSubSelect">Select bank</label>
+        <select id="wdSubSelect" class="bank-select"></select>
+      </div>
+
+      <div class="bank-row" id="agentNameRow" style="display:none;">
+        <label class="bank-label" for="wdAgentNameInput">Agent name</label>
+        <input type="text" id="wdAgentNameInput" class="bank-input" placeholder="Enter agent name">
+      </div>
+
+      <div class="bank-row">
+        <label class="bank-label" id="accountNumLabel" for="accountNum">Account number</label>
+        <input type="text" id="accountNum" class="bank-input" placeholder="Enter account number">
+      </div>
+    </section>
+
+    <div class="tips-box">
+      Tips:<br>
+      1. Please fill in the payment method and account number accurately, we will not be responsible for the task due to your information errors caused by the loss of funds;<br>
+      2. 24 o'clock before the next day, the specific arrival time is subject to the payment channel
+    </div>
+
+    <div class="confirm-wrap">
+      <button type="button" class="confirm-btn" id="confirmWithdrawBtn">Confirm Withdrawal</button>
+    </div>
+
+    <!-- User Withdrawal Record List -->
+    <section class="records-section">
+      <div class="records-heading">
+        <span>Withdrawal Record</span>
+        <span style="font-size:12px;color:#64748b;font-weight:normal;" id="wdCountLabel">0 records</span>
+      </div>
+      <div id="userWdRecordsList"></div>
+    </section>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M12 3L3 10v11h6v-6h6v6h6V10z"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a href="recharge.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <span>Recharge</span>
+      </a>
+
+      <a href="grab.html" class="nav-item nav-center-wrap">
+        <div class="nav-center-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+          </svg>
+        </div>
+        <span>Grab</span>
+      </a>
+
+      <a href="order.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M6 2h9l5 5v15H6z"/>
+          <path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+        </svg>
+        <span>Order</span>
+      </a>
+
+      <a href="account.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+        </svg>
+        <span>Bill</span>
+      </a>
+    </nav>
+
+    <div id="toast" role="status"></div>
+  </main>
+
+  <script>
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    const balEl = document.getElementById('currentBalanceVal');
+    const amountInput = document.getElementById('wdAmountInput');
+    const actualEl = document.getElementById('actualAmountVal');
+    const methodSelect = document.getElementById('wdPaymentMethod');
+    const subSelectRow = document.getElementById('subSelectRow');
+    const subSelectLabel = document.getElementById('subSelectLabel');
+    const subSelect = document.getElementById('wdSubSelect');
+    const agentNameRow = document.getElementById('agentNameRow');
+    const agentNameInput = document.getElementById('wdAgentNameInput');
+    const accountNumLabel = document.getElementById('accountNumLabel');
+    const accountNumInput = document.getElementById('accountNum');
+
+    function updateSubOptionUI() {
+      const method = methodSelect.value;
+      const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
+
+      if (method === 'Bank Deposit') {
+        subSelectRow.style.display = 'flex';
+        agentNameRow.style.display = 'none';
+        subSelectLabel.textContent = 'Select bank';
+        accountNumLabel.textContent = 'Account number';
+        accountNumInput.placeholder = 'Enter account number';
+
+        const banks = ['CBE', 'Telebirr', 'Awash'];
+        subSelect.innerHTML = banks.map(b =>
+          `<option value="${b}" ${savedBank.subOption === b ? 'selected' : ''}>${b}</option>`
+        ).join('');
+      } else if (method === 'USDT Deposit') {
+        subSelectRow.style.display = 'flex';
+        agentNameRow.style.display = 'none';
+        subSelectLabel.textContent = 'Select network';
+        accountNumLabel.textContent = 'Wallet address';
+        accountNumInput.placeholder = 'Enter wallet address / account';
+
+        const networks = ['BNB', 'Polygon'];
+        subSelect.innerHTML = networks.map(n =>
+          `<option value="${n}" ${savedBank.subOption === n ? 'selected' : ''}>${n}</option>`
+        ).join('');
+      } else {
+        // Agent Deposit
+        subSelectRow.style.display = 'none';
+        agentNameRow.style.display = 'flex';
+        accountNumLabel.textContent = 'Account number';
+        accountNumInput.placeholder = 'Enter account / phone number';
+      }
+    }
+
+    function populatePaymentMethods() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const enabledCats = cfg.enabledDepositCategories || {
+        "Bank Deposit": true,
+        "USDT Deposit": true,
+        "Agent Deposit": true
+      };
+      const allDepositMethods = ["Bank Deposit", "USDT Deposit", "Agent Deposit"];
+      const activeMethods = allDepositMethods.filter(m => enabledCats[m] !== false);
+      const finalMethods = activeMethods.length > 0 ? activeMethods : allDepositMethods;
+
+      const prevSelected = methodSelect.value;
+      const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
+      const chosen = prevSelected || savedBank.paymentMethod || finalMethods[0];
+
+      methodSelect.innerHTML = finalMethods.map(m =>
+        `<option value="${m}" ${chosen === m ? 'selected' : ''}>${m}</option>`
+      ).join('');
+      updateSubOptionUI();
+    }
+
+    methodSelect.addEventListener('change', updateSubOptionUI);
+
+    function getBalance() {
+      return parseFloat(localStorage.getItem('userBalance') || '0');
+    }
+
+    function refreshBalance() {
+      balEl.textContent = getBalance().toFixed(2);
+    }
+
+    populatePaymentMethods();
+    refreshBalance();
+
+    const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
+    if (savedBank.accountNum) accountNumInput.value = savedBank.accountNum;
+    if (savedBank.agentName) agentNameInput.value = savedBank.agentName;
+
+    amountInput.addEventListener('input', () => {
+      const val = parseFloat(amountInput.value) || 0;
+      actualEl.textContent = val > 0 ? val.toFixed(2) : '0.00';
+    });
+
+    document.getElementById('allWithdrawalsBtn').addEventListener('click', () => {
+      const balance = getBalance();
+      if (balance <= 0) {
+        showToast('No available balance');
+        return;
+      }
+      amountInput.value = balance.toFixed(2);
+      actualEl.textContent = balance.toFixed(2);
+    });
+
+    function renderWithdrawalRecords() {
+      const currentPhone = localStorage.getItem('userPhone') || '63636536363';
+      const allReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      const myReqs = allReqs.filter(r => r.phone === currentPhone);
+
+      document.getElementById('wdCountLabel').textContent = `${myReqs.length} record(s)`;
+      const listEl = document.getElementById('userWdRecordsList');
+
+      if (myReqs.length === 0) {
+        listEl.innerHTML = '<div class="empty-wd">No withdrawal records yet</div>';
+        return;
+      }
+
+      listEl.innerHTML = myReqs.map(item => {
+        let statusLabel = 'Processing';
+        let badgeClass = 'st-processing';
+        if (item.status === 'approved') {
+          statusLabel = 'Completed';
+          badgeClass = 'st-approved';
+        } else if (item.status === 'rejected') {
+          statusLabel = 'Rejected';
+          badgeClass = 'st-rejected';
+        }
+
+        return `
+          <div class="wd-record-card">
+            <div class="wd-rec-top">
+              <span class="wd-rec-id">${item.id}</span>
+              <span class="wd-status-badge ${badgeClass}">${statusLabel}</span>
+            </div>
+            <div class="wd-rec-row">
+              <span>Amount:</span>
+              <strong style="color:#0f172a;">${Number(item.amount).toFixed(2)}</strong>
+            </div>
+            <div class="wd-rec-row">
+              <span>Payment Method:</span>
+              <span>${item.paymentMethod || item.bankName || '-'}</span>
+            </div>
+            <div class="wd-rec-row">
+              <span>Account Number:</span>
+              <span>${item.accountNum || '-'}</span>
+            </div>
+            <div class="wd-rec-row">
+              <span>Time:</span>
+              <span>${item.time}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('confirmWithdrawBtn').addEventListener('click', () => {
+      let balance = getBalance();
+      const amt = parseFloat(amountInput.value);
+      const paymentMethod = methodSelect.value;
+      const subOption = paymentMethod === 'Agent Deposit' ? '' : subSelect.value;
+      const agentName = paymentMethod === 'Agent Deposit' ? agentNameInput.value.trim() : '';
+      const accountNum = accountNumInput.value.trim();
+
+      if (!(amt > 0) || amt > balance) {
+        showToast('Please enter a valid withdrawal amount');
+        return;
+      }
+      if (paymentMethod === 'Agent Deposit' && !agentName) {
+        showToast('Please enter the agent name');
+        return;
+      }
+      if (!paymentMethod || !accountNum) {
+        showToast('Please fill in all required withdrawal fields');
+        return;
+      }
+
+      const fullMethodLabel = paymentMethod === 'Agent Deposit'
+        ? `${paymentMethod} (${agentName})`
+        : `${paymentMethod} (${subOption})`;
+
+      balance = +(balance - amt).toFixed(2);
+      localStorage.setItem('userBalance', balance.toFixed(2));
+      localStorage.setItem('userBankInfo', JSON.stringify({
+        paymentMethod,
+        subOption,
+        agentName,
+        accountNum
+      }));
+
+      const currentPhone = localStorage.getItem('userPhone') || '63636536363';
+      const wdReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      wdReqs.unshift({
+        id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
+        phone: currentPhone,
+        amount: amt,
+        paymentMethod: fullMethodLabel,
+        subOption,
+        agentName,
+        accountNum,
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('withdrawalRequests', JSON.stringify(wdReqs));
+
+      refreshBalance();
+      renderWithdrawalRecords();
+      amountInput.value = '';
+      actualEl.textContent = '0.00';
+    });
+
+    renderWithdrawalRecords();
+    window.addEventListener('storage', () => {
+      populatePaymentMethods();
+      refreshBalance();
+      renderWithdrawalRecords();
+    });
+    setInterval(() => {
+      refreshBalance();
+      renderWithdrawalRecords();
+    }, 1500);
+  </script>
+  <script src="i18n.js"></script>
+</body>
+</html>

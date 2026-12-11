@@ -1,3 +1,3 @@
-# Admin Control Panel (GitHub Pages Ready)
+# User Web Application (GitHub Pages Ready)
 
-Standalone Admin Control Panel (`index.html`, default login: `admin` / `admin123`) synced automatically with the User Web Application across phones and PCs.
+Standalone user web application synced automatically with the Admin Control Panel across phones and PCs.
