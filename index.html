@@ -682,7 +682,7 @@
 
           <label class="field-label" for="userSpinRemainingInput">Remaining Spins for This User</label>
           <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <input type="number" id="userSpinRemainingInput" class="field-input" style="margin-bottom:0;" min="0" value="3">
+            <input type="number" id="userSpinRemainingInput" class="field-input" style="margin-bottom:0;" min="0" value="2">
             <button type="button" class="btn btn-outline" id="plusOneUserSpinBtn">+1 Spin</button>
           </div>
 
@@ -1167,6 +1167,7 @@
       localStorage.removeItem(`taskHundredAwarded_${targetPh}`);
       localStorage.removeItem(`taskTargetSpinNum_${targetPh}`);
       localStorage.removeItem(`userHundredWins_${targetPh}`);
+      localStorage.removeItem(`totalUserSpinsDone_${targetPh}`);
       localStorage.removeItem(`userTaskForm_${targetPh}`);
       localStorage.removeItem(`forceTaskNegativeSpin_${targetPh}`);
       for (let d = 1; d <= 30; d++) {
@@ -1866,8 +1867,8 @@
     // --- 12. Per-User Lucky Spin Control & Next Spin Determination ---
     const defaultAdminSpinCfg = {
       enabled: true,
-      defaultSpins: 3,
-      maxHundredWins: 1,
+      defaultSpins: 2,
+      maxHundredWins: 2,
       prizes: [
         { id: 'sp1', label: '+5.00 Birr', type: 'Cash Bonus', value: 5, weight: 14, color: '#3b82f6' },
         { id: 'sp2', label: '+10.00 Birr', type: 'Cash Bonus', value: 10, weight: 12, color: '#10b981' },
@@ -2142,7 +2143,7 @@
         return `
           <div class="item-row">
             <div class="item-top">
-              <span class="item-id">${ph} ${isCurrent ? '<span style="font-size:11px;color:#2563eb;">(Online)</span>' : ''}</span>
+              <span class="item-id">${u.username ? u.username + " (" + ph + ")" : ph} ${isCurrent ? '<span style="font-size:11px;color:#2563eb;">(Online)</span>' : ''}</span>
               <span class="badge ${u.blocked ? 'badge-blocked' : 'badge-active'}">${u.blocked ? 'Blocked' : 'Active'}</span>
             </div>
             <div class="item-meta" style="margin-bottom:4px;">
@@ -2163,7 +2164,7 @@
         return `
           <div class="item-row">
             <div class="item-top">
-              <span class="item-id">${ph} ${isCurrent ? '<span style="font-size:11px;color:#2563eb;">(Active Session)</span>' : ''}</span>
+              <span class="item-id">${u.username ? u.username + " (" + ph + ")" : ph} ${isCurrent ? '<span style="font-size:11px;color:#2563eb;">(Active Session)</span>' : ''}</span>
               <span class="badge ${u.blocked ? 'badge-blocked' : 'badge-active'}">${u.blocked ? 'Blocked' : 'Active'}</span>
             </div>
             <div class="item-meta">
