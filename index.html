@@ -612,8 +612,8 @@
 
     <!-- 5. Direct Chat & Lucky Spin Control -->
     <section class="view" id="view-support-spin">
-      <!-- Direct User Messages (Two-Way Chat + Previous Conversation History) -->
-      <div class="card">
+      <!-- Direct User Messages Hidden per Admin Privacy Setting -->
+      <div class="card" id="adminDirectChatCard" style="display:none !important;">
         <div class="card-title">
           <span>Direct Messages (Live User Chat)</span>
           <span style="font-size:12px;color:#64748b;" id="chatThreadCount">0 users</span>
@@ -1922,10 +1922,27 @@
       loadSelectedUserSpinFields();
     };
 
-    function loadSelectedUserSpinFields() {
+    window.__spinInputDirty = false;
+    window.__lastLoadedSpinUser = '';
+
+    function loadSelectedUserSpinFields(forceReload) {
       const sel = document.getElementById('spinUserSelect');
       const targetPhone = sel.value;
       if (!targetPhone) return;
+
+      const spinInp = document.getElementById('userSpinRemainingInput');
+      const multInput = document.getElementById('userSpinMultiplierInput');
+      const manNegInput = document.getElementById('userManualNegAmountInput');
+      const nextSel = document.getElementById('userNextSpinSelect');
+      const activeEl = document.activeElement;
+      const isEditingSpin = activeEl && [spinInp, multInput, manNegInput, nextSel].includes(activeEl);
+
+      // Do not overwrite Admin's manual edits while typing or before clicking Save
+      if (!forceReload && (window.__spinInputDirty || isEditingSpin) && window.__lastLoadedSpinUser === targetPhone) {
+        return;
+      }
+      window.__lastLoadedSpinUser = targetPhone;
+      window.__spinInputDirty = false;
 
       const allCtrls = JSON.parse(localStorage.getItem('userSpinControls') || '{}');
       const uCtrl = allCtrls[targetPhone] || {};
@@ -1934,10 +1951,9 @@
       document.getElementById('userSpinEnabledCheck').checked = typeof uCtrl.enabled === 'boolean' ? uCtrl.enabled : true;
 
       const storedSpins = localStorage.getItem(`userSpins_${targetPhone}`);
-      const curSpins = storedSpins !== null ? parseInt(storedSpins, 10) : (spinCfg.defaultSpins ?? 3);
-      document.getElementById('userSpinRemainingInput').value = curSpins;
+      const curSpins = storedSpins !== null ? parseInt(storedSpins, 10) : (spinCfg.defaultSpins ?? 2);
+      if (spinInp) spinInp.value = curSpins;
 
-      const multInput = document.getElementById('userSpinMultiplierInput');
       if (multInput) {
         multInput.value = uCtrl.multiplier || spinCfg.negativeMultiplier || 2;
       }
@@ -1981,9 +1997,18 @@
         : 'No spins recorded yet.';
     }
 
-    document.getElementById('spinUserSelect').addEventListener('change', loadSelectedUserSpinFields);
+    document.getElementById('spinUserSelect').addEventListener('change', () => loadSelectedUserSpinFields(true));
+
+    ['userSpinRemainingInput', 'userSpinMultiplierInput', 'userManualNegAmountInput', 'userNextSpinSelect', 'userSpinEnabledCheck'].forEach(elId => {
+      const el = document.getElementById(elId);
+      if (el) {
+        el.addEventListener('input', () => { window.__spinInputDirty = true; });
+        el.addEventListener('change', () => { window.__spinInputDirty = true; });
+      }
+    });
 
     document.getElementById('plusOneUserSpinBtn').addEventListener('click', () => {
+      window.__spinInputDirty = true;
       const inp = document.getElementById('userSpinRemainingInput');
       inp.value = (parseInt(inp.value, 10) || 0) + 1;
     });
@@ -2033,6 +2058,7 @@
       spinCfg.negativeMultiplier = multVal;
       saveAdminSpinCfg(spinCfg);
 
+      window.__spinInputDirty = false;
       showToast(`Saved Spin Control for ${targetPhone}`);
       renderAdminSpinPanel();
     });
