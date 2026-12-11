@@ -360,41 +360,95 @@
     <!-- 3. Users & Orders Management -->
     <section class="view" id="view-users">
 
-      <div class="card">
+      <!-- Admin Task Controller (Feature Switches, Rewards, Custom Tasks & Submitted Forms) -->
+      <div class="card" id="adminTaskControllerCard">
         <div class="card-title">
-          <span>Task List (<span id="adminTaskCount">0</span>)</span>
-          <button type="button" class="btn btn-primary" style="height:30px;font-size:12px;" id="toggleNewTaskBtn">+ New Task</button>
+          <span>Task Controller &amp; Missions</span>
+          <span class="badge badge-active" id="adminTaskCount">0</span>
         </div>
 
-        <div id="newTaskFormBox" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:12px;">
-          <div style="font-size:13px;font-weight:bold;margin-bottom:8px;">Create New Invite Mission Task</div>
+        <!-- Built-in Task Feature Toggles & Rewards -->
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:bold;color:#0f172a;margin-bottom:8px;">Task Feature Controls</div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px;">
+            <label for="ctrlClickTaskEnabled" style="font-weight:bold;">Click Task (Step 1 &rarr; Spin)</label>
+            <input type="checkbox" id="ctrlClickTaskEnabled" checked style="width:18px;height:18px;">
+          </div>
+
+          <label class="field-label" for="ctrlClickTaskReward">Click Task Reward Amount</label>
+          <input type="number" id="ctrlClickTaskReward" class="field-input" min="0" step="1" value="100">
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px;">
+            <label for="ctrlFormTaskEnabled" style="font-weight:bold;">Easy Member Info Form Task</label>
+            <input type="checkbox" id="ctrlFormTaskEnabled" checked style="width:18px;height:18px;">
+          </div>
+
+          <label class="field-label" for="ctrlFormTaskReward">Form Task Reward Amount</label>
+          <input type="number" id="ctrlFormTaskReward" class="field-input" min="0" step="1" value="100">
+
+          <label class="field-label" for="ctrlResetUserPhone">Reset Task / Spin Progress for User</label>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <select id="ctrlResetUserPhone" class="field-input" style="margin-bottom:0;"></select>
+            <button type="button" class="btn btn-outline" id="resetUserTaskProgressBtn">Reset User</button>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="saveTaskControllerBtn">Save Task Controller</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" id="toggleNewTaskBtn">+ New Custom Task</button>
+        </div>
+
+        <div id="newTaskFormBox" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;">
           <label class="field-label" for="taskTitleInput">Task Title</label>
-          <input type="text" id="taskTitleInput" class="field-input" placeholder="e.g. Invite 3 Valid Users">
+          <input type="text" id="taskTitleInput" class="field-input" placeholder="e.g. Daily Check-in Bonus">
 
-          <label class="field-label" for="taskTargetInput">Required Valid Users (Target)</label>
-          <input type="number" id="taskTargetInput" class="field-input" min="1" value="3">
+          <label class="field-label" for="taskTypeSelect">Task Type</label>
+          <select id="taskTypeSelect" class="field-input">
+            <option value="Invite Mission">Invite Mission</option>
+            <option value="Quick Action">Quick Action Task</option>
+            <option value="Daily Bonus">Daily Bonus Task</option>
+          </select>
 
-          <label class="field-label" for="taskRewardInput">Bonus Reward Amount</label>
-          <input type="number" id="taskRewardInput" class="field-input" min="1" step="any" value="50">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="field-label" for="taskTargetInput">Target Count</label>
+              <input type="number" id="taskTargetInput" class="field-input" min="1" value="1">
+            </div>
+            <div>
+              <label class="field-label" for="taskRewardInput">Reward Amount</label>
+              <input type="number" id="taskRewardInput" class="field-input" min="1" step="0.01" value="50">
+            </div>
+          </div>
 
-          <label class="field-label" for="taskDescInput">Task Description</label>
-          <input type="text" id="taskDescInput" class="field-input" placeholder="e.g. Invite 3 friends who recharge to earn 50.00 bonus">
+          <label class="field-label" for="taskDescInput">Task Instructions</label>
+          <textarea id="taskDescInput" class="field-textarea" placeholder="Describe how the user completes this task..."></textarea>
 
           <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-primary" style="height:32px;font-size:12px;" id="saveNewTaskBtn">Publish Task</button>
-            <button type="button" class="btn btn-outline" style="height:32px;font-size:12px;" id="cancelNewTaskBtn">Cancel</button>
+            <button type="button" class="btn btn-primary" style="flex:1;" id="saveNewTaskBtn">Publish Task</button>
+            <button type="button" class="btn btn-outline" id="cancelNewTaskBtn">Cancel</button>
           </div>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;background:#f1f5f9;padding:8px 10px;border-radius:6px;margin-bottom:10px;font-size:12px;">
-          <span>Test User Invited Count: <strong id="adminInvitedPreview">0</strong></span>
-          <div style="display:flex;gap:4px;">
-            <button type="button" class="btn btn-outline" style="height:26px;padding:0 8px;" id="incInvitedBtn">+1 Invite</button>
-            <button type="button" class="btn btn-outline" style="height:26px;padding:0 8px;" id="resetInvitedBtn">Reset</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#f1f5f9;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:12px;">
+          <span>Valid Invited Count: <strong id="adminInvitedPreview">0</strong></span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-outline" style="height:26px;padding:0 8px;font-size:11px;" id="incInvitedBtn">+1 Invite</button>
+            <button type="button" class="btn btn-outline" style="height:26px;padding:0 8px;font-size:11px;" id="resetInvitedBtn">Reset</button>
           </div>
         </div>
 
         <div id="adminTasksList"></div>
+
+        <!-- Submitted Member Info Forms -->
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;color:#0f172a;">Submitted Member Forms</strong>
+            <span style="font-size:12px;color:#64748b;" id="submittedFormsCount">0</span>
+          </div>
+          <div id="adminSubmittedFormsList" style="font-size:12px;color:#475569;">No form submissions yet.</div>
+        </div>
       </div>
 
       <div class="card">
@@ -1008,35 +1062,111 @@
       renderAll();
     });
 
-    // --- 6. Admin Task List Management ---
+    // --- 6. Admin Task Controller & Missions ---
+    function getTaskControllerConfig() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return cfg.taskControls || {
+        clickTaskEnabled: true,
+        clickTaskReward: 100,
+        formTaskEnabled: true,
+        formTaskReward: 100
+      };
+    }
+
+    function saveTaskControllerConfig(ctrl) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.taskControls = ctrl;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+    }
+
     function renderAdminTasks() {
       const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]');
       document.getElementById('adminTaskCount').textContent = tasks.length;
       document.getElementById('adminInvitedPreview').textContent = localStorage.getItem('invitedPeopleCount') || '0';
 
-      const listEl = document.getElementById('adminTasksList');
-      if (tasks.length === 0) {
-        listEl.innerHTML = '<div style="font-size:13px;color:#64748b;">No tasks published yet. Click <strong>+ New Task</strong> to add one.</div>';
-        return;
+      const tCtrl = getTaskControllerConfig();
+      const clickChk = document.getElementById('ctrlClickTaskEnabled');
+      const clickRew = document.getElementById('ctrlClickTaskReward');
+      const formChk = document.getElementById('ctrlFormTaskEnabled');
+      const formRew = document.getElementById('ctrlFormTaskReward');
+      if (clickChk) clickChk.checked = tCtrl.clickTaskEnabled !== false;
+      if (clickRew) clickRew.value = Number(tCtrl.clickTaskReward ?? 100);
+      if (formChk) formChk.checked = tCtrl.formTaskEnabled !== false;
+      if (formRew) formRew.value = Number(tCtrl.formTaskReward ?? 100);
+
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      const activePh = localStorage.getItem('userPhone') || '63636536363';
+      const allPhones = Array.from(new Set([activePh, ...Object.keys(users)]));
+      const resetSel = document.getElementById('ctrlResetUserPhone');
+      if (resetSel) {
+        const prev = resetSel.value || activePh;
+        resetSel.innerHTML = allPhones.map(ph => `<option value="${ph}" ${ph === prev ? 'selected' : ''}>${ph}</option>`).join('');
       }
 
-      listEl.innerHTML = tasks.map(t => `
-        <div class="item-row">
-          <div class="item-top">
-            <span class="item-id">${t.title}</span>
-            <span class="badge ${t.active !== false ? 'badge-active' : 'badge-blocked'}">${t.active !== false ? 'Active' : 'Paused'}</span>
+      const listEl = document.getElementById('adminTasksList');
+      if (tasks.length === 0) {
+        listEl.innerHTML = '<div style="font-size:13px;color:#64748b;">No custom tasks published yet. Click <strong>+ New Custom Task</strong> to add one.</div>';
+      } else {
+        listEl.innerHTML = tasks.map(t => `
+          <div class="item-row">
+            <div class="item-top">
+              <span class="item-id">${t.title}</span>
+              <span class="badge ${t.active !== false ? 'badge-active' : 'badge-blocked'}">${t.active !== false ? 'Active' : 'Paused'}</span>
+            </div>
+            <div class="item-meta">
+              Type: <strong>${t.taskType || 'Invite Mission'}</strong> &bull; Target: <strong>${t.targetUsers}</strong> &bull; Reward: <strong style="color:#ea580c;">+${Number(t.reward).toFixed(2)}</strong><br>
+              ${t.description || ''}
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-outline" onclick="toggleAdminTask('${t.id}')">${t.active !== false ? 'Pause' : 'Activate'}</button>
+              <button type="button" class="btn btn-reject" onclick="deleteAdminTask('${t.id}')">Delete</button>
+            </div>
           </div>
-          <div class="item-meta">
-            Target: <strong>${t.targetUsers} user(s)</strong> &bull; Reward: <strong style="color:#ea580c;">+${Number(t.reward).toFixed(2)}</strong><br>
-            ${t.description || ''}
-          </div>
-          <div class="item-actions">
-            <button type="button" class="btn btn-outline" onclick="toggleAdminTask('${t.id}')">${t.active !== false ? 'Pause' : 'Activate'}</button>
-            <button type="button" class="btn btn-reject" onclick="deleteAdminTask('${t.id}')">Delete</button>
-          </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
+
+      // Render submitted member info forms
+      const formsList = JSON.parse(localStorage.getItem('userTaskFormsList') || '[]');
+      const countEl = document.getElementById('submittedFormsCount');
+      const formsEl = document.getElementById('adminSubmittedFormsList');
+      if (countEl) countEl.textContent = `${formsList.length} submitted`;
+      if (formsEl) {
+        formsEl.innerHTML = formsList.length
+          ? formsList.slice(0, 10).map(f => `
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:8px 10px;margin-bottom:6px;">
+                <strong>${f.fullName}</strong> (${f.phone}) &bull; Age: <strong>${f.age}</strong> &bull; City: <strong>${f.city}</strong><br>
+                <span style="font-size:11px;color:#64748b;">Role: ${f.occupation || 'Member'} &bull; Reward: +${Number(f.reward || 100).toFixed(2)} &bull; ${f.submittedAt || ''}</span>
+              </div>
+            `).join('')
+          : 'No form submissions yet.';
+      }
     }
+
+    document.getElementById('saveTaskControllerBtn').addEventListener('click', () => {
+      const ctrl = {
+        clickTaskEnabled: document.getElementById('ctrlClickTaskEnabled').checked,
+        clickTaskReward: Math.max(0, parseFloat(document.getElementById('ctrlClickTaskReward').value) || 0),
+        formTaskEnabled: document.getElementById('ctrlFormTaskEnabled').checked,
+        formTaskReward: Math.max(0, parseFloat(document.getElementById('ctrlFormTaskReward').value) || 0)
+      };
+      saveTaskControllerConfig(ctrl);
+      showToast('Task Controller settings saved & synced');
+      renderAdminTasks();
+    });
+
+    document.getElementById('resetUserTaskProgressBtn').addEventListener('click', () => {
+      const targetPh = document.getElementById('ctrlResetUserPhone').value;
+      if (!targetPh) return;
+      localStorage.removeItem(`clickTaskPassed_${targetPh}`);
+      localStorage.removeItem(`clickTaskRewardPaid_${targetPh}`);
+      localStorage.removeItem(`taskSpinStepCount_${targetPh}`);
+      localStorage.removeItem(`taskHundredAwarded_${targetPh}`);
+      localStorage.removeItem(`taskTargetSpinNum_${targetPh}`);
+      localStorage.removeItem(`userHundredWins_${targetPh}`);
+      localStorage.removeItem(`userTaskForm_${targetPh}`);
+      showToast(`Task & spin progress reset for ${targetPh}`);
+      renderAdminTasks();
+    });
 
     window.toggleAdminTask = function (id) {
       const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]');
@@ -1066,21 +1196,23 @@
 
     document.getElementById('saveNewTaskBtn').addEventListener('click', () => {
       const title = document.getElementById('taskTitleInput').value.trim();
+      const taskType = document.getElementById('taskTypeSelect').value;
       const targetUsers = parseInt(document.getElementById('taskTargetInput').value, 10);
       const reward = parseFloat(document.getElementById('taskRewardInput').value);
       const description = document.getElementById('taskDescInput').value.trim();
 
       if (!title) { showToast('Enter a task title'); return; }
-      if (!(targetUsers >= 1)) { showToast('Target users must be at least 1'); return; }
+      if (!(targetUsers >= 1)) { showToast('Target count must be at least 1'); return; }
       if (!(reward > 0)) { showToast('Enter a valid reward amount'); return; }
 
       const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]');
       tasks.unshift({
         id: 'TSK-' + Date.now(),
         title,
+        taskType,
         targetUsers,
         reward,
-        description: description || `Invite ${targetUsers} valid user(s) to earn +${reward.toFixed(2)} bonus.`,
+        description: description || `Complete ${taskType} (${targetUsers}) to earn +${reward.toFixed(2)}.`,
         active: true,
         createdAt: new Date().toLocaleString()
       });
@@ -1089,7 +1221,7 @@
       document.getElementById('taskTitleInput').value = '';
       document.getElementById('taskDescInput').value = '';
       document.getElementById('newTaskFormBox').style.display = 'none';
-      showToast('New task published to user app');
+      showToast('Task published to user app');
       renderAdminTasks();
     });
 
@@ -1727,13 +1859,23 @@
     const defaultAdminSpinCfg = {
       enabled: true,
       defaultSpins: 3,
+      maxHundredWins: 1,
       prizes: [
-        { id: 'sp1', label: '+20.00 Cash', type: 'Cash Bonus', value: 20, weight: 30, color: '#3b82f6' },
-        { id: 'sp2', label: '+50.00 Cash', type: 'Cash Bonus', value: 50, weight: 20, color: '#10b981' },
-        { id: 'sp3', label: '+1 Free Spin', type: 'Extra Spin', value: 1, weight: 25, color: '#f59e0b' },
-        { id: 'sp4', label: '+100.00 Cash', type: 'Cash Bonus', value: 100, weight: 12, color: '#8b5cf6' },
-        { id: 'sp5', label: '-100.00 (2x Bonus)', type: 'Deposit Bonus (2x)', value: -100, weight: 15, color: '#e11d48' },
-        { id: 'sp6', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 3, color: '#ef4444' }
+        { id: 'sp1', label: '+5.00 Birr', type: 'Cash Bonus', value: 5, weight: 14, color: '#3b82f6' },
+        { id: 'sp2', label: '+10.00 Birr', type: 'Cash Bonus', value: 10, weight: 12, color: '#10b981' },
+        { id: 'sp3', label: '+100.00 Birr', type: '100 Birr Reward', value: 100, weight: 8, color: '#8b5cf6' },
+        { id: 'sp4', label: '+15.00 Birr', type: 'Cash Bonus', value: 15, weight: 11, color: '#0ea5e9' },
+        { id: 'sp5', label: '+1 Free Spin', type: 'Extra Spin', value: 1, weight: 12, color: '#f59e0b' },
+        { id: 'sp6', label: '+20.00 Birr', type: 'Cash Bonus', value: 20, weight: 10, color: '#14b8a6' },
+        { id: 'sp7', label: '-100.00 (2x Bonus)', type: 'Deposit Bonus (2x)', value: -100, weight: 8, color: '#e11d48' },
+        { id: 'sp8', label: '+25.00 Birr', type: 'Cash Bonus', value: 25, weight: 8, color: '#6366f1' },
+        { id: 'sp9', label: '+100.00 Birr', type: '100 Birr Reward', value: 100, weight: 7, color: '#9333ea' },
+        { id: 'sp10', label: '+30.00 Birr', type: 'Cash Bonus', value: 30, weight: 6, color: '#0284c7' },
+        { id: 'sp11', label: 'Try Again', type: 'No Prize', value: 0, weight: 9, color: '#64748b' },
+        { id: 'sp12', label: '+40.00 Birr', type: 'Cash Bonus', value: 40, weight: 5, color: '#059669' },
+        { id: 'sp13', label: '+50.00 Birr', type: 'Cash Bonus', value: 50, weight: 4, color: '#d97706' },
+        { id: 'sp14', label: '+75.00 Birr', type: 'Cash Bonus', value: 75, weight: 3, color: '#2563eb' },
+        { id: 'sp15', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 1, color: '#dc2626' }
       ]
     };
 
