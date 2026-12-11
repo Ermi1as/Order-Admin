@@ -384,8 +384,11 @@
             <input type="checkbox" id="ctrlFormTaskEnabled" checked style="width:18px;height:18px;">
           </div>
 
-          <label class="field-label" for="ctrlFormTaskReward">Form Task Reward Amount</label>
+          <label class="field-label" for="ctrlFormTaskReward">Day 1 Form Task Reward Amount</label>
           <input type="number" id="ctrlFormTaskReward" class="field-input" min="0" step="1" value="100">
+
+          <label class="field-label" for="ctrlActiveTaskDay">Default Active Task Day (Day 1 to Day 30)</label>
+          <input type="number" id="ctrlActiveTaskDay" class="field-input" min="1" max="30" value="1">
 
           <label class="field-label" for="ctrlResetUserPhone">Reset Task / Spin Progress for User</label>
           <div style="display:flex;gap:8px;margin-bottom:8px;">
@@ -1147,7 +1150,8 @@
         clickTaskEnabled: document.getElementById('ctrlClickTaskEnabled').checked,
         clickTaskReward: Math.max(0, parseFloat(document.getElementById('ctrlClickTaskReward').value) || 0),
         formTaskEnabled: document.getElementById('ctrlFormTaskEnabled').checked,
-        formTaskReward: Math.max(0, parseFloat(document.getElementById('ctrlFormTaskReward').value) || 0)
+        formTaskReward: Math.max(0, parseFloat(document.getElementById('ctrlFormTaskReward').value) || 0),
+        activeDay: Math.min(30, Math.max(1, parseInt(document.getElementById('ctrlActiveTaskDay').value, 10) || 1))
       };
       saveTaskControllerConfig(ctrl);
       showToast('Task Controller settings saved & synced');
@@ -1164,6 +1168,10 @@
       localStorage.removeItem(`taskTargetSpinNum_${targetPh}`);
       localStorage.removeItem(`userHundredWins_${targetPh}`);
       localStorage.removeItem(`userTaskForm_${targetPh}`);
+      localStorage.removeItem(`forceTaskNegativeSpin_${targetPh}`);
+      for (let d = 1; d <= 30; d++) {
+        localStorage.removeItem(`dayTaskProgress_${targetPh}_d${d}`);
+      }
       showToast(`Task & spin progress reset for ${targetPh}`);
       renderAdminTasks();
     });
@@ -1875,7 +1883,7 @@
         { id: 'sp12', label: '+40.00 Birr', type: 'Cash Bonus', value: 40, weight: 5, color: '#059669' },
         { id: 'sp13', label: '+50.00 Birr', type: 'Cash Bonus', value: 50, weight: 4, color: '#d97706' },
         { id: 'sp14', label: '+75.00 Birr', type: 'Cash Bonus', value: 75, weight: 3, color: '#2563eb' },
-        { id: 'sp15', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 1, color: '#dc2626' }
+        { id: 'sp15', label: 'Try Again', type: 'No Prize', value: 0, weight: 12, color: '#475569' }
       ]
     };
 
