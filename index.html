@@ -692,6 +692,9 @@
             <span style="font-weight:bold;color:#2563eb;white-space:nowrap;">&times; X</span>
           </div>
 
+          <label class="field-label" for="userManualNegAmountInput">Manual Negative Spin Amount (Optional X, e.g. 5000)</label>
+          <input type="number" id="userManualNegAmountInput" class="field-input" min="0" step="1" placeholder="Leave blank or enter X (e.g. 5000)">
+
           <label class="field-label" for="userNextSpinSelect">Determine Next Spin Result for This User</label>
           <select id="userNextSpinSelect" class="field-input" style="margin-bottom:8px;"></select>
           <div style="font-size:11px;color:#475569;margin-bottom:10px;">
@@ -1992,7 +1995,24 @@
       const enabled = document.getElementById('userSpinEnabledCheck').checked;
       const spinsVal = Math.max(0, parseInt(document.getElementById('userSpinRemainingInput').value, 10) || 0);
       const multVal = Math.max(1, parseFloat(document.getElementById('userSpinMultiplierInput').value) || 2);
-      const nextPrizeId = document.getElementById('userNextSpinSelect').value;
+      const manualNegAmt = parseFloat(document.getElementById('userManualNegAmountInput')?.value || '0');
+      let nextPrizeId = document.getElementById('userNextSpinSelect').value;
+
+      const spinCfg = getAdminSpinCfg();
+      if (manualNegAmt > 0) {
+        const negVal = -Math.abs(manualNegAmt);
+        const customId = 'sp_manual_' + Date.now();
+        const manualSlice = {
+          id: customId,
+          label: `${negVal.toFixed(0)} cash`,
+          type: 'Deposit Bonus (2x)',
+          value: negVal,
+          weight: 15,
+          color: '#e11d48'
+        };
+        spinCfg.prizes = [...(spinCfg.prizes || []), manualSlice];
+        nextPrizeId = customId;
+      }
 
       localStorage.setItem(`userSpins_${targetPhone}`, String(spinsVal));
       const allCtrls = JSON.parse(localStorage.getItem('userSpinControls') || '{}');
@@ -2002,6 +2022,12 @@
         nextPrizeId: nextPrizeId || ''
       };
       localStorage.setItem('userSpinControls', JSON.stringify(allCtrls));
+
+      spinCfg.negativeMultiplier = multVal;
+      saveAdminSpinCfg(spinCfg);
+      if (document.getElementById('userManualNegAmountInput')) {
+        document.getElementById('userManualNegAmountInput').value = '';
+      }
 
       const spinCfg = getAdminSpinCfg();
       spinCfg.negativeMultiplier = multVal;
