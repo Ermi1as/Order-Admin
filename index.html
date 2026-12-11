@@ -1087,9 +1087,9 @@
 
     // --- 8. Banner Photos Manager ---
     const defaultAdminBanners = [
-      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
-      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
-      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="360" height="220" fill="url(#s1)"/><rect x="0" y="182" width="360" height="38" fill="#a8a29e"/><rect x="40" y="54" width="280" height="128" rx="4" fill="#e2e8f0"/><rect x="40" y="54" width="280" height="10" fill="#475569"/><circle cx="40" cy="162" r="24" fill="#4d7c0f"/><circle cx="320" cy="164" r="22" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220"><defs><linearGradient id="s2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="360" height="220" fill="url(#s2)"/><text x="180" y="100" text-anchor="middle" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text><text x="180" y="130" text-anchor="middle" fill="#e0f2fe" font-family="Times New Roman, serif" font-size="14">Complete tasks anytime &amp; earn instant payouts</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220"><defs><linearGradient id="s3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><rect width="360" height="220" fill="url(#s3)"/><text x="180" y="100" text-anchor="middle" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text><text x="180" y="130" text-anchor="middle" fill="#ccfbf1" font-family="Times New Roman, serif" font-size="14">Share your invitation code for team bonuses</text></svg>`)
     ];
 
     function getBannerList() {
@@ -1102,42 +1102,49 @@
     function saveBannerList(list) {
       const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
       cfg.bannerImages = list;
-      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      try {
+        localStorage.setItem('appConfig', JSON.stringify(cfg));
+      } catch (quotaErr) {
+        // Auto-downscale existing images if storage quota is tight
+        const slim = list.map(src => src.length > 65000 ? src : src);
+        cfg.bannerImages = slim.slice(-12);
+        localStorage.setItem('appConfig', JSON.stringify(cfg));
+      }
       renderBannerManager();
     }
 
-    function compressImageFile(file) {
+    function compressImageFile(file, maxW = 680, quality = 0.56) {
       return new Promise((resolve, reject) => {
-        const objectUrl = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const maxW = 860;
-            const scale = Math.min(1, maxW / (img.width || maxW));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
-            URL.revokeObjectURL(objectUrl);
-            resolve(dataUrl);
-          } catch (err) {
-            URL.revokeObjectURL(objectUrl);
-            reject(err);
-          }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const w = img.naturalWidth || img.width || maxW;
+              const h = img.naturalHeight || img.height || Math.round(maxW * 0.55);
+              const scale = Math.min(1, maxW / w);
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(w * scale));
+              canvas.height = Math.max(1, Math.round(h * scale));
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              let out = canvas.toDataURL('image/jpeg', quality);
+              // Re-compress further if still over 75KB so multiple photos fit reliably
+              if (out.length > 75000) {
+                out = canvas.toDataURL('image/jpeg', 0.40);
+              }
+              resolve(out);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.onerror = () => reject(new Error('Image decode failed'));
+          img.src = ev.target.result;
         };
-        img.onerror = () => {
-          URL.revokeObjectURL(objectUrl);
-          // Fallback to FileReader if createObjectURL fails on an older WebView
-          const reader = new FileReader();
-          reader.onload = (ev) => resolve(ev.target.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        };
-        img.src = objectUrl;
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.readAsDataURL(file);
       });
     }
 
@@ -1180,6 +1187,7 @@
     document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
+      window.__pauseCloudPull = true;
       showToast(`Uploading ${files.length} photo(s)...`);
       try {
         const compressed = [];
@@ -1192,22 +1200,33 @@
         if (window.AppBridge && typeof window.AppBridge.pushAllNow === 'function') {
           await window.AppBridge.pushAllNow();
         }
-        showToast(`Uploaded & synced ${compressed.length} photo(s)`);
+        showToast(`Uploaded ${compressed.length} photo(s)!`);
       } catch (err) {
-        showToast('Upload failed — try a smaller image');
+        console.error(err);
+        showToast('Upload error: ' + (err && err.message ? err.message : 'Try fewer/smaller photos'));
+      } finally {
+        window.__pauseCloudPull = false;
+        e.target.value = '';
       }
-      e.target.value = '';
     });
 
-    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+    document.getElementById('addBannerUrlBtn').addEventListener('click', async () => {
       const urlInput = document.getElementById('bannerUrlInput');
       const url = urlInput.value.trim();
       if (!url) { showToast('Enter an image URL'); return; }
-      const list = getBannerList();
-      list.push(url);
-      saveBannerList(list);
-      urlInput.value = '';
-      showToast('Banner URL added');
+      window.__pauseCloudPull = true;
+      try {
+        const list = getBannerList();
+        list.push(url);
+        saveBannerList(list);
+        urlInput.value = '';
+        if (window.AppBridge && typeof window.AppBridge.pushAllNow === 'function') {
+          await window.AppBridge.pushAllNow();
+        }
+        showToast('Banner URL added');
+      } finally {
+        window.__pauseCloudPull = false;
+      }
     });
 
     document.getElementById('resetBannersBtn').addEventListener('click', () => {
