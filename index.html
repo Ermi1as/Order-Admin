@@ -3,145 +3,1956 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Login</title>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@1,900&display=swap" rel="stylesheet">
+<title>Admin Control Panel</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     font-family: "Times New Roman", Times, serif;
     background: #e9edf2;
+    color: #0f172a;
     display: flex;
     justify-content: center;
   }
 
-  .screen {
+  .app-shell {
     width: 100%;
-    max-width: 380px;
+    max-width: 480px;
     min-height: 100vh;
     min-height: 100dvh;
+    background: #f5f7fb;
+    position: relative;
+    padding-bottom: 76px;
+  }
+
+  /* Login Overlay */
+  .login-gate {
+    position: fixed;
+    inset: 0;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .login-gate.hidden { display: none; }
+
+  .login-card {
+    width: 100%;
+    max-width: 380px;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  .login-head {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    padding: 26px 20px;
+    text-align: center;
+  }
+  .login-head h1 { font-size: 22px; margin-bottom: 4px; }
+  .login-head p { font-size: 13px; opacity: 0.9; }
+  .login-body { padding: 20px; }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    height: 48px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-title { font-size: 17px; font-weight: bold; }
+  .topbar-link {
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  /* Views */
+  .view { display: none; padding: 14px; }
+  .view.active { display: block; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .kpi-label { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+  .kpi-val { font-size: 20px; font-weight: bold; color: #0f172a; }
+  .kpi-val.accent { color: #2563eb; }
+  .kpi-val.warn { color: #ea580c; }
+
+  /* Card Container */
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #0f172a;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Forms */
+  .field-label {
+    display: block;
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .field-input, .field-textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: 14px "Times New Roman", Times, serif;
+    color: #0f172a;
+    margin-bottom: 12px;
     background: #fff;
   }
-
-  .panel {
-    background: #0e73ff;
-    color: #fff;
-    padding: 50px 20px 26px 21px;
-  }
-
-  h1 {
-    font: italic 900 31px/40px Rubik, Arial, sans-serif;
-    margin-bottom: 18px;
-  }
-
-  label { display: block; font-size: 14px; line-height: 20px; }
-
-  input {
-    display: block;
-    width: 100%;
-    height: 38px;
-    margin-bottom: 18px;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid rgba(255,255,255,.3);
-    outline: 0;
-    color: #fff;
-    font: 14px "Times New Roman", Times, serif;
-  }
-  input::placeholder { color: rgba(255,255,255,.55); }
-  input:focus { border-bottom-color: #fff; }
+  .field-textarea { min-height: 70px; resize: vertical; }
 
   .btn {
-    display: block;
-    width: 100%;
-    height: 41px;
-    border: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 14px;
     border-radius: 6px;
-    font: 14px/41px "Times New Roman", Times, serif;
-    text-align: center;
+    border: 0;
+    font: bold 13px "Times New Roman", Times, serif;
+    cursor: pointer;
     text-decoration: none;
+  }
+  .btn-full { width: 100%; }
+  .btn-primary {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+  }
+  .btn-approve { background: #16a34a; color: #fff; height: 30px; font-size: 12px; }
+  .btn-reject { background: #dc2626; color: #fff; height: 30px; font-size: 12px; }
+  .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #1e293b; height: 30px; font-size: 12px; }
+
+  /* Request / User List Items */
+  .item-row {
+    border-bottom: 1px solid #f1f5f9;
+    padding: 12px 0;
+  }
+  .item-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .item-id { font-weight: bold; font-size: 14px; color: #0f172a; }
+  .item-meta { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+  .item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: capitalize;
+  }
+  .badge-pending { background: #fff7ed; color: #ea580c; }
+  .badge-approved, .badge-completed, .badge-active { background: #ecfdf5; color: #16a34a; }
+  .badge-rejected, .badge-blocked { background: #fef2f2; color: #dc2626; }
+
+  /* Sub-tabs */
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sub-tab {
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font: bold 13px "Times New Roman", Times, serif;
+    color: #475569;
     cursor: pointer;
   }
-  .primary { margin-top: 18px; background: #fff; color: #0e73ff; font-weight: bold; }
-  .secondary { margin-top: 10px; background: rgba(255,255,255,.2); color: #fff; }
-  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .sub-tab.active {
+    background: #3d85d6;
+    border-color: #3d85d6;
+    color: #fff;
+  }
 
-  #message { padding: 16px 21px; text-align: center; font-size: 14px; color: #dc2626; }
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 480px;
+    height: 60px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 25;
+  }
+  .nav-btn {
+    background: none;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font: 11px "Times New Roman", Times, serif;
+    color: #64748b;
+    cursor: pointer;
+  }
+  .nav-btn.active { color: #2563eb; font-weight: bold; }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 120;
+  }
+  #toast.show { opacity: 1; }
 </style>
 </head>
 <body>
   <script src="db-sync.js"></script>
-  <main class="screen">
-    <section class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h1 style="margin-bottom:0;">Login</h1>
-        <button type="button" onclick="window.openLanguagePicker && window.openLanguagePicker()" style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:5px 12px;font:bold 13px 'Times New Roman',serif;cursor:pointer;">&#127760; Language</button>
+  <!-- Admin Login Gate -->
+  <div class="login-gate" id="adminLoginGate">
+    <div class="login-card">
+      <div class="login-head">
+        <h1>Admin Control Panel</h1>
+        <p>Manage Users, Balances, Recharges, Withdrawals &amp; Rates</p>
+      </div>
+      <div class="login-body">
+        <label class="field-label" for="adminUser">Admin Username</label>
+        <input type="text" id="adminUser" class="field-input" value="admin" placeholder="admin">
+
+        <label class="field-label" for="adminPass">Admin Password</label>
+        <input type="password" id="adminPass" class="field-input" value="admin123" placeholder="admin123">
+
+        <button type="button" class="btn btn-primary btn-full" id="adminLoginBtn">Sign In to Admin</button>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;text-align:center;">
+          Default credentials: <strong>admin</strong> / <strong>admin123</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin App -->
+  <div class="app-shell">
+    <header class="topbar" style="padding-right:76px;">
+      <span class="topbar-title" id="headerTitle">Admin Overview</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span class="topbar-link" data-sync-badge style="cursor:default;background:rgba(34,197,94,0.28);border:1px solid rgba(255,255,255,0.4);">Synced</span>
+        <button type="button" id="adminLogoutBtn" class="topbar-link" style="border:0;cursor:pointer;">Exit</button>
+      </div>
+    </header>
+
+    <!-- 1. Overview Dashboard -->
+    <section class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Wallet Balance</div>
+          <div class="kpi-val accent" id="kpiBalance">0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Users</div>
+          <div class="kpi-val" id="kpiTotalUsers">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Recharges</div>
+          <div class="kpi-val warn" id="kpiPendingRcg">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Withdrawals</div>
+          <div class="kpi-val warn" id="kpiPendingWd">0</div>
+        </div>
       </div>
 
-      <form id="loginForm" novalidate>
-        <label for="tel">Tel</label>
-        <input id="tel" type="tel" placeholder="Enter phone number" autocomplete="tel">
+      <div class="card">
+        <div class="card-title">Quick Balance Adjustment (Active User)</div>
+        <label class="field-label">Set User Balance (ETB / USD)</label>
+        <div style="display:flex;gap:8px;">
+          <input type="number" id="quickBalanceInput" class="field-input" style="margin-bottom:0;" placeholder="e.g. 500">
+          <button type="button" class="btn btn-primary" id="saveQuickBalanceBtn">Update</button>
+        </div>
+      </div>
 
-        <label for="password">Password</label>
-        <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password">
+      <div class="card">
+        <div class="card-title">
+          <span>All Users (<span id="overviewUserCount">0</span>)</span>
+          <button type="button" class="btn btn-outline" id="gotoUsersTabBtn">Manage All</button>
+        </div>
+        <div id="overviewUsersList"></div>
+      </div>
 
-        <button class="btn primary" type="submit">Log in</button>
-      </form>
-
-      <a class="btn secondary" href="register.html">Create a new account</a>
+      <div class="card">
+        <div class="card-title">Recent Orders Activity</div>
+        <div id="dashboardOrdersList" style="font-size:13px;color:#475569;">No orders recorded yet.</div>
+      </div>
     </section>
-    <p id="message" role="status"></p>
-  </main>
 
-  <script>
-    // Auto-redirect if already logged in
-    if (localStorage.getItem('userPhone')) {
-      window.location.href = 'home.html';
+    <!-- 2. Approvals (Recharge & Withdrawal) -->
+    <section class="view" id="view-approvals">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab active" data-sub="rcg">Recharge Requests</button>
+        <button type="button" class="sub-tab" data-sub="wd">Withdrawal Requests</button>
+      </div>
+
+      <div class="card" id="rcgCard">
+        <div class="card-title">
+          <span>Recharge Queue</span>
+          <button type="button" class="btn btn-outline" id="demoRcgBtn">+ Simulate Request</button>
+        </div>
+        <div id="rcgList"></div>
+      </div>
+
+      <div class="card" id="wdCard" style="display:none;">
+        <div class="card-title">
+          <span>Withdrawal Queue</span>
+          <button type="button" class="btn btn-outline" id="demoWdBtn">+ Simulate Request</button>
+        </div>
+        <div id="wdList"></div>
+      </div>
+    </section>
+
+    <!-- 3. Users & Orders Management -->
+    <section class="view" id="view-users">
+
+      <div class="card">
+        <div class="card-title">
+          <span>Task List (<span id="adminTaskCount">0</span>)</span>
+          <button type="button" class="btn btn-primary" style="height:30px;font-size:12px;" id="toggleNewTaskBtn">+ New Task</button>
+        </div>
+
+        <div id="newTaskFormBox" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:bold;margin-bottom:8px;">Create New Invite Mission Task</div>
+          <label class="field-label" for="taskTitleInput">Task Title</label>
+          <input type="text" id="taskTitleInput" class="field-input" placeholder="e.g. Invite 3 Valid Users">
+
+          <label class="field-label" for="taskTargetInput">Required Valid Users (Target)</label>
+          <input type="number" id="taskTargetInput" class="field-input" min="1" value="3">
+
+          <label class="field-label" for="taskRewardInput">Bonus Reward Amount</label>
+          <input type="number" id="taskRewardInput" class="field-input" min="1" step="any" value="50">
+
+          <label class="field-label" for="taskDescInput">Task Description</label>
+          <input type="text" id="taskDescInput" class="field-input" placeholder="e.g. Invite 3 friends who recharge to earn 50.00 bonus">
+
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" style="height:32px;font-size:12px;" id="saveNewTaskBtn">Publish Task</button>
+            <button type="button" class="btn btn-outline" style="height:32px;font-size:12px;" id="cancelNewTaskBtn">Cancel</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#f1f5f9;padding:8px 10px;border-radius:6px;margin-bottom:10px;font-size:12px;">
+          <span>Test User Invited Count: <strong id="adminInvitedPreview">0</strong></span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="height:26px;padding:0 8px;" id="incInvitedBtn">+1 Invite</button>
+            <button type="button" class="btn btn-outline" style="height:26px;padding:0 8px;" id="resetInvitedBtn">Reset</button>
+          </div>
+        </div>
+
+        <div id="adminTasksList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>All Registered Users (<span id="usersTabCount">0</span>)</span>
+          <button type="button" class="btn btn-primary" style="height:30px;font-size:12px;" id="openAddUserBtn">+ Add User</button>
+        </div>
+        <input type="text" id="userSearchInput" class="field-input" placeholder="Search by phone number or invite code...">
+        <div id="addUserBox" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:bold;margin-bottom:8px;">Create New User Account</div>
+          <input type="tel" id="newUserPhone" class="field-input" placeholder="Phone number (e.g. 0912345678)">
+          <input type="text" id="newUserPass" class="field-input" placeholder="Password (min 8 chars)" value="12345678">
+          <input type="number" id="newUserBal" class="field-input" placeholder="Initial balance (e.g. 200)" value="0">
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" style="height:32px;font-size:12px;" id="createUserBtn">Save User</button>
+            <button type="button" class="btn btn-outline" style="height:32px;font-size:12px;" id="cancelAddUserBtn">Cancel</button>
+          </div>
+        </div>
+        <div id="usersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>All Grab Orders</span>
+          <button type="button" class="btn btn-outline" id="clearOrdersBtn">Reset Orders</button>
+        </div>
+        <div id="adminAllOrders"></div>
+      </div>
+    </section>
+
+    <!-- 4. System Settings -->
+    <section class="view" id="view-settings">
+
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:9px;height:9px;border-radius:50%;background:#16a34a;display:inline-block;"></span>
+          <strong style="font-size:14px;color:#0f172a;" data-sync-badge>Synced</strong>
+        </div>
+        <button type="button" class="btn btn-outline" id="forceCloudSyncBtn" style="height:30px;font-size:12px;">Sync</button>
+      </div>
+
+
+      <div class="card">
+        <div class="card-title">Interface Language (World &amp; Ethiopian Languages)</div>
+        <label class="field-label" for="adminLangSelect">Choose Display Language</label>
+        <select id="adminLangSelect" class="field-input">
+          <option value="aa">Afar (Qafaraf)</option>
+          <option value="am">Amharic (አማርኛ)</option>
+          <option value="ar">Arabic (العربية)</option>
+          <option value="bn">Bengali (বাংলা)</option>
+          <option value="zh">Chinese (中文)</option>
+          <option value="en">English</option>
+          <option value="fr">French (Français)</option>
+          <option value="de">German (Deutsch)</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="it">Italian (Italiano)</option>
+          <option value="ja">Japanese (日本語)</option>
+          <option value="ko">Korean (한국어)</option>
+          <option value="om">Oromo (Afaan Oromoo)</option>
+          <option value="pt">Portuguese (Português)</option>
+          <option value="ru">Russian (Русский)</option>
+          <option value="sid">Sidama (Sidaamu Afoo)</option>
+          <option value="so">Somali (Af Soomaali)</option>
+          <option value="es">Spanish (Español)</option>
+          <option value="sw">Swahili (Kiswahili)</option>
+          <option value="ti">Tigrinya (ትግርኛ)</option>
+          <option value="tr">Turkish (Türkçe)</option>
+          <option value="vi">Vietnamese (Tiếng Việt)</option>
+          <option value="wal">Wolaytta (Wolayttattuwa)</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Platform Rules &amp; Announcements</div>
+
+        <label class="field-label" for="cfgCommission">Grab Commission Percentage (%)</label>
+        <input type="number" id="cfgCommission" class="field-input" min="1" max="100" value="20">
+
+        <label class="field-label" for="cfgNotice">Home Announcement Ticker Text</label>
+        <textarea id="cfgNotice" class="field-textarea">Welcome! Complete daily tasks to earn instant 20% commission rewards.</textarea>
+
+        <button type="button" class="btn btn-primary btn-full" id="saveSettingsBtn">Save &amp; Apply to User App</button>
+      </div>
+    
+
+      <div class="card">
+        <div class="card-title">
+          <span>Payment Methods &amp; Deposit Channels</span>
+          <button type="button" class="btn btn-outline" id="resetDepositChannelsBtn">Reset Default</button>
+        </div>
+        <p style="font-size:12px;color:#64748b;margin-bottom:10px;">
+          Enable or disable deposit categories and edit bank accounts, USDT wallet addresses, or authorized agents shown on the Recharge screen.
+        </p>
+
+        <!-- Enable / Disable Primary Categories -->
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+          <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+            <span><strong>Bank Deposit</strong> (Show on Recharge)</span>
+            <input type="checkbox" id="catEnableBank" checked style="width:17px;height:17px;">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+            <span><strong>USDT Deposit</strong> (Show on Recharge)</span>
+            <input type="checkbox" id="catEnableUsdt" checked style="width:17px;height:17px;">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+            <span><strong>Agent Deposit</strong> (Show on Recharge)</span>
+            <input type="checkbox" id="catEnableAgent" checked style="width:17px;height:17px;">
+          </label>
+        </div>
+
+        <!-- Category Tabs for Editing Channels -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
+          <button type="button" class="sub-tab active pay-cat-tab" data-cat="Bank Deposit" style="font-size:12px;height:34px;">Bank Deposit</button>
+          <button type="button" class="sub-tab pay-cat-tab" data-cat="USDT Deposit" style="font-size:12px;height:34px;">USDT Deposit</button>
+          <button type="button" class="sub-tab pay-cat-tab" data-cat="Agent Deposit" style="font-size:12px;height:34px;">Agent Deposit</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:13px;font-weight:bold;" id="activePayCatTitle">Bank Deposit Channels</span>
+          <button type="button" class="btn btn-primary" style="height:30px;font-size:12px;" id="openNewChannelFormBtn">+ Add Channel</button>
+        </div>
+
+        <!-- Add / Edit Channel Form Box -->
+        <div id="channelEditorBox" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:bold;color:#1e3a8a;margin-bottom:8px;" id="channelEditorHeading">Edit Channel</div>
+          <div id="channelEditorFields"></div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button type="button" class="btn btn-primary" style="height:34px;font-size:12px;flex:1;" id="saveChannelItemBtn">Save Payment Method</button>
+            <button type="button" class="btn btn-outline" style="height:34px;font-size:12px;" id="cancelChannelItemBtn">Cancel</button>
+          </div>
+        </div>
+
+        <div id="adminDepositChannelsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Home Banner Photos (<span id="bannerCountBadge">0</span>)</span>
+          <button type="button" class="btn btn-outline" id="resetBannersBtn">Reset Default</button>
+        </div>
+        <p style="font-size:12px;color:#64748b;margin-bottom:10px;">
+          Upload 10+ photos from your device or paste image URLs. Users can swipe/scroll through all photos on the Home screen.
+        </p>
+
+        <label class="field-label" for="bannerFileInput">Upload Photos (Select 1 or multiple)</label>
+        <input type="file" id="bannerFileInput" accept="image/*" multiple class="field-input" style="padding:6px;">
+
+        <label class="field-label" for="bannerUrlInput">Or Add Image URL</label>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="url" id="bannerUrlInput" class="field-input" style="margin-bottom:0;" placeholder="https://example.com/photo.jpg">
+          <button type="button" class="btn btn-primary" id="addBannerUrlBtn">Add</button>
+        </div>
+
+        <div id="adminBannerList" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;"></div>
+      </div>
+
+    </section>
+
+    <!-- 5. Direct Chat & Lucky Spin Control -->
+    <section class="view" id="view-support-spin">
+      <!-- Direct User Messages (Two-Way Chat + Previous Conversation History) -->
+      <div class="card">
+        <div class="card-title">
+          <span>Direct Messages (Live User Chat)</span>
+          <span style="font-size:12px;color:#64748b;" id="chatThreadCount">0 users</span>
+        </div>
+
+        <label class="field-label" for="adminChatUserSelect">Select User Conversation</label>
+        <select id="adminChatUserSelect" class="field-input"></select>
+
+        <div id="adminChatHistoryBox" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;max-height:220px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;"></div>
+
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="adminReplyInput" class="field-input" style="margin-bottom:0;" placeholder="Write direct reply to user...">
+          <button type="button" class="btn btn-primary" id="adminSendReplyBtn">Send</button>
+        </div>
+      </div>
+
+      <!-- Notification Sender (Bulk & Specific User Notifications) -->
+      <div class="card">
+        <div class="card-title">
+          <span>Send Notification (Bulk &amp; Specific)</span>
+          <span style="font-size:12px;color:#64748b;" id="notifSentCount">0 sent</span>
+        </div>
+
+        <label class="field-label" for="notifTargetTypeSelect">Recipient Mode</label>
+        <select id="notifTargetTypeSelect" class="field-input">
+          <option value="all">Bulk Notification (All Users)</option>
+          <option value="specific">Specific User Only</option>
+        </select>
+
+        <div id="specificUserSelectWrap" style="display:none;">
+          <label class="field-label" for="notifUserSelect">Select Target User</label>
+          <select id="notifUserSelect" class="field-input"></select>
+        </div>
+
+        <label class="field-label" for="notifTitleInput">Notification Title</label>
+        <input type="text" id="notifTitleInput" class="field-input" placeholder="e.g. Account Update / System Notice">
+
+        <label class="field-label" for="notifBodyInput">Notification Message</label>
+        <textarea id="notifBodyInput" class="field-textarea" placeholder="Write notification details to display in user's Notification center..."></textarea>
+
+        <button type="button" class="btn btn-primary btn-full" id="sendNotifBtn">Send Notification</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Sent Notifications History</span>
+          <button type="button" class="btn btn-outline" id="clearNotifsBtn">Clear All</button>
+        </div>
+        <div id="adminNotifHistoryList"></div>
+      </div>
+
+      <!-- Per-User Lucky Spin Control & Next-Spin Outcome (Set Individually Per User by Admin) -->
+      <div class="card">
+        <div class="card-title">
+          <span>Per-User Lucky Spin Control</span>
+        </div>
+
+        <label class="field-label" for="spinUserSelect">Select User Account</label>
+        <select id="spinUserSelect" class="field-input"></select>
+
+        <div style="background:#f8fafc;border:1px solid #dbeafe;border-radius:8px;padding:12px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;">
+            <label for="userSpinEnabledCheck" style="font-weight:bold;">Allow Spinning for This User</label>
+            <input type="checkbox" id="userSpinEnabledCheck" checked style="width:18px;height:18px;">
+          </div>
+
+          <label class="field-label" for="userSpinRemainingInput">Remaining Spins for This User</label>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input type="number" id="userSpinRemainingInput" class="field-input" style="margin-bottom:0;" min="0" value="3">
+            <button type="button" class="btn btn-outline" id="plusOneUserSpinBtn">+1 Spin</button>
+          </div>
+
+          <label class="field-label" for="userNextSpinSelect">Determine Next Spin Result for This User</label>
+          <select id="userNextSpinSelect" class="field-input" style="margin-bottom:8px;"></select>
+          <div style="font-size:11px;color:#475569;margin-bottom:10px;">
+            Choose a specific reward slice to guarantee what this user lands on for their very next spin (or leave on Auto / Weighted Random).
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="saveUserSpinCtrlBtn">Save User Spin Control</button>
+        </div>
+
+        <div style="font-size:13px;font-weight:bold;margin:10px 0 8px;">Wheel Reward Slices (Types of Reward)</div>
+        <div id="adminSpinPrizesList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;">
+          <div style="font-size:12px;font-weight:bold;margin-bottom:6px;">Add New Spin Reward Slice</div>
+          <input type="text" id="newPrizeLabel" class="field-input" placeholder="Label (e.g. +75.00 Cash)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="newPrizeType" class="field-input">
+              <option value="Cash Bonus">Cash Bonus</option>
+              <option value="Jackpot Cash">Jackpot Cash</option>
+              <option value="Extra Spin">Extra Spin</option>
+              <option value="No Prize">No Prize</option>
+            </select>
+            <input type="number" id="newPrizeValue" class="field-input" placeholder="Value (e.g. 75)" value="75">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input type="number" id="newPrizeWeight" class="field-input" placeholder="Weight (e.g. 15)" value="15">
+            <input type="color" id="newPrizeColor" class="field-input" value="#0ea5e9" style="padding:2px;">
+          </div>
+          <button type="button" class="btn btn-outline btn-full" id="addSpinPrizeBtn">+ Add Reward Slice</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent Spin Logs</div>
+        <div id="adminSpinLogsList" style="font-size:12px;color:#475569;">No spins recorded yet.</div>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" style="grid-template-columns: repeat(5, 1fr);">
+      <button type="button" class="nav-btn active" data-view="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="approvals">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        <span>Approvals</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="users">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span>Tasks/Users</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="support-spin">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span>Notify &amp; Spin</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div id="toast" role="status"></div>
+  </div>
+
+    <script>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    document.getElementById('loginForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const tel = document.getElementById('tel').value.trim();
-      const password = document.getElementById('password').value;
-      const message = document.getElementById('message');
+    // --- 1. Admin Auth Handling (Click + Enter key support) ---
+    const gate = document.getElementById('adminLoginGate');
+    if (localStorage.getItem('adminLoggedIn') === 'true') {
+      gate.classList.add('hidden');
+    }
 
-      if (!/^\+?\d{9,13}$/.test(tel)) {
-        message.textContent = 'Enter a valid phone number.';
-        return;
+    function performAdminLogin() {
+      const u = (document.getElementById('adminUser').value || '').trim();
+      const p = document.getElementById('adminPass').value || '';
+      if (u === 'admin' && p === 'admin123') {
+        localStorage.setItem('adminLoggedIn', 'true');
+        gate.classList.add('hidden');
+        renderAll();
+      } else {
+        showToast('Invalid admin credentials');
       }
-      if (password.length < 8) {
-        message.textContent = 'Enter a valid password (at least 8 characters).';
-        return;
-      }
+    }
 
-      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
-      if (users[tel] && users[tel].blocked) { message.textContent = 'Account suspended by administrator.'; return; }
-      if (users[tel] && users[tel].password !== password) {
-        message.textContent = 'Incorrect phone number or password.';
-        return;
-      }
-
-      if (!users[tel]) {
-        users[tel] = {
-          password: password,
-          pin: '123456',
-          inviteCode: String(Math.floor(100000 + Math.random() * 900000)),
-          balance: parseFloat(localStorage.getItem('userBalance') || '0'),
-          earnings: parseFloat(localStorage.getItem('personalEarnings') || '0'),
-          blocked: false,
-          createdAt: new Date().toLocaleString()
-        };
-      }
-      users[tel].lastLogin = new Date().toLocaleString();
-      localStorage.setItem('registeredUsers', JSON.stringify(users));
-      if (typeof users[tel].balance === 'number') {
-        localStorage.setItem('userBalance', users[tel].balance.toFixed(2));
-      }
-
-      localStorage.setItem('userPhone', tel);
-      localStorage.setItem('userInviteCode', users[tel].inviteCode);
-      window.location.href = 'home.html';
+    document.getElementById('adminLoginBtn').addEventListener('click', performAdminLogin);
+    document.getElementById('adminUser').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') performAdminLogin();
     });
+    document.getElementById('adminPass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') performAdminLogin();
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('adminLoggedIn');
+      gate.classList.remove('hidden');
+    });
+
+    // --- 2. Navigation Switching ---
+    const titles = {
+      dashboard: 'Admin Overview',
+      approvals: 'Finance Approvals',
+      users: 'Tasks, Users & Orders',
+      'support-spin': 'Notifications & Lucky Spin',
+      settings: 'Platform Settings'
+    };
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.view;
+        const viewEl = document.getElementById('view-' + target);
+        if (viewEl) viewEl.classList.add('active');
+        document.getElementById('headerTitle').textContent = titles[target] || 'Admin Panel';
+      });
+    });
+
+    // Approvals sub-tabs (Recharges vs Withdrawals)
+    document.querySelectorAll('.sub-tab[data-sub]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.sub-tab[data-sub]').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const sub = tab.dataset.sub;
+        document.getElementById('rcgCard').style.display = sub === 'rcg' ? 'block' : 'none';
+        document.getElementById('wdCard').style.display = sub === 'wd' ? 'block' : 'none';
+      });
+    });
+
+    // --- 3. Quick Balance Update ---
+    document.getElementById('saveQuickBalanceBtn').addEventListener('click', () => {
+      const val = parseFloat(document.getElementById('quickBalanceInput').value);
+      if (isNaN(val) || val < 0) { showToast('Enter a valid balance'); return; }
+      localStorage.setItem('userBalance', val.toFixed(2));
+      document.getElementById('quickBalanceInput').value = '';
+      showToast('User balance updated');
+      renderAll();
+    });
+
+    // --- 4. Recharge & Withdrawal Approvals ---
+    window.handleRecharge = function (id, action) {
+      const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
+      const item = reqs.find(r => r.id === id);
+      if (!item || item.status !== 'pending') return;
+
+      item.status = action;
+      if (action === 'approved') {
+        const targetPhone = String(item.phone || '').trim();
+        const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+        if (targetPhone) {
+          if (!users[targetPhone]) {
+            users[targetPhone] = {
+              inviteCode: String(Math.floor(100000 + Math.random() * 900000)),
+              balance: 0,
+              earnings: 0,
+              blocked: false,
+              createdAt: new Date().toLocaleString()
+            };
+          }
+          const prevBal = Number(users[targetPhone].balance || parseFloat(localStorage.getItem(`userBalance_${targetPhone}`) || '0') || 0);
+          const newBal = +(prevBal + Number(item.amount)).toFixed(2);
+          users[targetPhone].balance = newBal;
+          localStorage.setItem('registeredUsers', JSON.stringify(users));
+          localStorage.setItem(`userBalance_${targetPhone}`, newBal.toFixed(2));
+        }
+        if (!targetPhone || targetPhone === localStorage.getItem('userPhone')) {
+          let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+          bal = +(bal + Number(item.amount)).toFixed(2);
+          localStorage.setItem('userBalance', bal.toFixed(2));
+        }
+      }
+      localStorage.setItem('rechargeRequests', JSON.stringify(reqs));
+      showToast(`Recharge ${action}`);
+      renderAll();
+    };
+
+    window.handleWithdrawal = function (id, action) {
+      const reqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      const item = reqs.find(r => r.id === id);
+      if (!item || item.status !== 'pending') return;
+
+      item.status = action;
+      if (action === 'rejected') {
+        const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+        if (item.phone && users[item.phone]) {
+          users[item.phone].balance = +(Number(users[item.phone].balance || 0) + Number(item.amount)).toFixed(2);
+          localStorage.setItem('registeredUsers', JSON.stringify(users));
+        }
+        if (!item.phone || item.phone === localStorage.getItem('userPhone')) {
+          let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+          bal = +(bal + Number(item.amount)).toFixed(2);
+          localStorage.setItem('userBalance', bal.toFixed(2));
+        }
+      }
+      localStorage.setItem('withdrawalRequests', JSON.stringify(reqs));
+      renderAll();
+    };
+
+    // Simulate Requests for quick testing
+    document.getElementById('demoRcgBtn').addEventListener('click', () => {
+      const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
+      reqs.unshift({
+        id: 'RCG-' + Math.floor(10000 + Math.random() * 90000),
+        phone: localStorage.getItem('userPhone') || '09453459459',
+        amount: 300,
+        method: 'USDT Deposit',
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('rechargeRequests', JSON.stringify(reqs));
+      showToast('Simulated recharge added');
+      renderAll();
+    });
+
+    document.getElementById('demoWdBtn').addEventListener('click', () => {
+      const reqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      reqs.unshift({
+        id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
+        phone: localStorage.getItem('userPhone') || '09453459459',
+        amount: 150,
+        paymentMethod: 'Bank Deposit (CBE)',
+        accountNum: '1000482910475',
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('withdrawalRequests', JSON.stringify(reqs));
+      showToast('Simulated withdrawal added');
+      renderAll();
+    });
+
+    // --- 5. User Management ---
+    window.editUserBalance = function (phone) {
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      const current = phone === localStorage.getItem('userPhone')
+        ? parseFloat(localStorage.getItem('userBalance') || '0')
+        : Number(users[phone]?.balance || 0);
+      const input = prompt(`Enter new wallet balance for ${phone}:`, current.toFixed(2));
+      if (input === null) return;
+      const val = parseFloat(input);
+      if (isNaN(val) || val < 0) { showToast('Invalid balance amount'); return; }
+      if (!users[phone]) {
+        users[phone] = { inviteCode: '849201', balance: val, earnings: 0, blocked: false, createdAt: new Date().toLocaleString() };
+      } else {
+        users[phone].balance = val;
+      }
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+      localStorage.setItem(`userBalance_${phone}`, val.toFixed(2));
+      if (phone === localStorage.getItem('userPhone')) {
+        localStorage.setItem('userBalance', val.toFixed(2));
+      }
+      showToast(`Balance updated for ${phone}`);
+      renderAll();
+    };
+
+    window.toggleUserBlock = function (phone) {
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      if (!users[phone]) return;
+      users[phone].blocked = !users[phone].blocked;
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+      showToast(users[phone].blocked ? 'User suspended' : 'User activated');
+      renderAll();
+    };
+
+    window.resetUserPin = function (phone) {
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      if (!users[phone]) return;
+      users[phone].pin = '123456';
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+      showToast(`Payment PIN for ${phone} reset to 123456`);
+    };
+
+    window.deleteUser = function (phone) {
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      delete users[phone];
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+      if (localStorage.getItem('userPhone') === phone) {
+        localStorage.removeItem('userPhone');
+      }
+      showToast(`User ${phone} removed`);
+      renderAll();
+    };
+
+    document.getElementById('gotoUsersTabBtn').addEventListener('click', () => {
+      document.querySelector('.nav-btn[data-view="users"]').click();
+    });
+
+    document.getElementById('userSearchInput').addEventListener('input', renderAll);
+
+    document.getElementById('openAddUserBtn').addEventListener('click', () => {
+      document.getElementById('addUserBox').style.display = 'block';
+    });
+    document.getElementById('cancelAddUserBtn').addEventListener('click', () => {
+      document.getElementById('addUserBox').style.display = 'none';
+    });
+    document.getElementById('createUserBtn').addEventListener('click', () => {
+      const ph = document.getElementById('newUserPhone').value.trim();
+      const pw = document.getElementById('newUserPass').value.trim();
+      const balVal = parseFloat(document.getElementById('newUserBal').value) || 0;
+      if (!/^\+?\d{9,13}$/.test(ph)) { showToast('Enter a valid phone number'); return; }
+      if (pw.length < 8) { showToast('Password must be at least 8 characters'); return; }
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      users[ph] = {
+        password: pw,
+        pin: '123456',
+        inviteCode: String(Math.floor(100000 + Math.random() * 900000)),
+        balance: balVal,
+        earnings: 0,
+        blocked: false,
+        createdAt: new Date().toLocaleString()
+      };
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+      document.getElementById('newUserPhone').value = '';
+      document.getElementById('addUserBox').style.display = 'none';
+      showToast(`User ${ph} created`);
+      renderAll();
+    });
+
+    document.getElementById('clearOrdersBtn').addEventListener('click', () => {
+      localStorage.setItem('ordersList', '[]');
+      localStorage.setItem('frozenAmount', '0.00');
+      localStorage.setItem('completedOrders', '0');
+      localStorage.setItem('pendingOrders', '0');
+      showToast('Orders reset');
+      renderAll();
+    });
+
+    // --- 6. Admin Task List Management ---
+    function renderAdminTasks() {
+      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]');
+      document.getElementById('adminTaskCount').textContent = tasks.length;
+      document.getElementById('adminInvitedPreview').textContent = localStorage.getItem('invitedPeopleCount') || '0';
+
+      const listEl = document.getElementById('adminTasksList');
+      if (tasks.length === 0) {
+        listEl.innerHTML = '<div style="font-size:13px;color:#64748b;">No tasks published yet. Click <strong>+ New Task</strong> to add one.</div>';
+        return;
+      }
+
+      listEl.innerHTML = tasks.map(t => `
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-id">${t.title}</span>
+            <span class="badge ${t.active !== false ? 'badge-active' : 'badge-blocked'}">${t.active !== false ? 'Active' : 'Paused'}</span>
+          </div>
+          <div class="item-meta">
+            Target: <strong>${t.targetUsers} user(s)</strong> &bull; Reward: <strong style="color:#ea580c;">+${Number(t.reward).toFixed(2)}</strong><br>
+            ${t.description || ''}
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-outline" onclick="toggleAdminTask('${t.id}')">${t.active !== false ? 'Pause' : 'Activate'}</button>
+            <button type="button" class="btn btn-reject" onclick="deleteAdminTask('${t.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.toggleAdminTask = function (id) {
+      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]');
+      const item = tasks.find(t => t.id === id);
+      if (!item) return;
+      item.active = (item.active === false);
+      localStorage.setItem('adminTasks', JSON.stringify(tasks));
+      showToast(item.active ? 'Task activated' : 'Task paused');
+      renderAdminTasks();
+    };
+
+    window.deleteAdminTask = function (id) {
+      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]').filter(t => t.id !== id);
+      localStorage.setItem('adminTasks', JSON.stringify(tasks));
+      showToast('Task deleted');
+      renderAdminTasks();
+    };
+
+    document.getElementById('toggleNewTaskBtn').addEventListener('click', () => {
+      const box = document.getElementById('newTaskFormBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.getElementById('cancelNewTaskBtn').addEventListener('click', () => {
+      document.getElementById('newTaskFormBox').style.display = 'none';
+    });
+
+    document.getElementById('saveNewTaskBtn').addEventListener('click', () => {
+      const title = document.getElementById('taskTitleInput').value.trim();
+      const targetUsers = parseInt(document.getElementById('taskTargetInput').value, 10);
+      const reward = parseFloat(document.getElementById('taskRewardInput').value);
+      const description = document.getElementById('taskDescInput').value.trim();
+
+      if (!title) { showToast('Enter a task title'); return; }
+      if (!(targetUsers >= 1)) { showToast('Target users must be at least 1'); return; }
+      if (!(reward > 0)) { showToast('Enter a valid reward amount'); return; }
+
+      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]');
+      tasks.unshift({
+        id: 'TSK-' + Date.now(),
+        title,
+        targetUsers,
+        reward,
+        description: description || `Invite ${targetUsers} valid user(s) to earn +${reward.toFixed(2)} bonus.`,
+        active: true,
+        createdAt: new Date().toLocaleString()
+      });
+      localStorage.setItem('adminTasks', JSON.stringify(tasks));
+
+      document.getElementById('taskTitleInput').value = '';
+      document.getElementById('taskDescInput').value = '';
+      document.getElementById('newTaskFormBox').style.display = 'none';
+      showToast('New task published to user app');
+      renderAdminTasks();
+    });
+
+    document.getElementById('incInvitedBtn').addEventListener('click', () => {
+      const cur = parseInt(localStorage.getItem('invitedPeopleCount') || '0', 10);
+      localStorage.setItem('invitedPeopleCount', String(cur + 1));
+      renderAdminTasks();
+    });
+
+    document.getElementById('resetInvitedBtn').addEventListener('click', () => {
+      localStorage.setItem('invitedPeopleCount', '0');
+      renderAdminTasks();
+    });
+
+    // --- 7. Platform Settings & Display Language ---
+    const adminLangSel = document.getElementById('adminLangSelect');
+    adminLangSel.value = localStorage.getItem('appLanguage') || 'en';
+    adminLangSel.addEventListener('change', () => {
+      localStorage.setItem('appLanguage', adminLangSel.value);
+      showToast('Language updated');
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const rate = parseFloat(document.getElementById('cfgCommission').value) || 20;
+      const notice = document.getElementById('cfgNotice').value.trim();
+      const existingCfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      localStorage.setItem('appConfig', JSON.stringify({
+        ...existingCfg,
+        commissionRate: rate,
+        noticeText: notice
+      }));
+      showToast('Settings saved & synced');
+    });
+
+    // --- 8. Banner Photos Manager ---
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    // --- 9. Payment Methods & Deposit Channels Manager ---
+    const defaultAdminDepositChannels = {
+      "Bank Deposit": [
+        {
+          id: "bank-cbe",
+          name: "Commercial Bank of Ethiopia (CBE)",
+          badge: "Instant",
+          accountName: "MERCHANT TRADING PLC",
+          accountNumber: "1000482910475",
+          extraLabel: "Branch",
+          extraValue: "Adama Main Branch"
+        },
+        {
+          id: "bank-awash",
+          name: "Awash Bank",
+          badge: "Fast",
+          accountName: "MERCHANT TRADING PLC",
+          accountNumber: "01320495817200",
+          extraLabel: "Branch",
+          extraValue: "Bole Medhanialem Branch"
+        },
+        {
+          id: "bank-telebirr",
+          name: "Telebirr Merchant Pay",
+          badge: "24/7",
+          accountName: "MERCHANT PAY",
+          accountNumber: "09453459459",
+          extraLabel: "Shortcode / Till",
+          extraValue: "884920"
+        }
+      ],
+      "USDT Deposit": [
+        {
+          id: "usdt-trc20",
+          name: "USDT - TRC20 (Tron Network)",
+          badge: "0 Fee",
+          walletAddress: "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE",
+          rateNote: "1 USDT = 125.00 ETB (or 1:1 USD)"
+        },
+        {
+          id: "usdt-bep20",
+          name: "USDT - BEP20 (BNB Smart Chain)",
+          badge: "Fast",
+          walletAddress: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+          rateNote: "1 USDT = 125.00 ETB (or 1:1 USD)"
+        },
+        {
+          id: "usdt-erc20",
+          name: "USDT - ERC20 (Ethereum)",
+          badge: "Verified",
+          walletAddress: "0x95222290DD7278Aa3Ddd389Cc1E1d165CC4BAfe5",
+          rateNote: "1 USDT = 125.00 ETB (or 1:1 USD)"
+        }
+      ],
+      "Agent Deposit": [
+        {
+          id: "agent-adama",
+          name: "Official Agent — Adama Center",
+          badge: "Online",
+          agentName: "Dawit Bekele (Verified Agent #104)",
+          agentPhone: "+251911248390",
+          telegramHandle: "@Adama_PayAgent"
+        },
+        {
+          id: "agent-addis",
+          name: "Official Agent — Addis Ababa (Bole)",
+          badge: "Online",
+          agentName: "Sara Tadesse (Verified Agent #108)",
+          agentPhone: "+251922847105",
+          telegramHandle: "@Bole_FastAgent"
+        },
+        {
+          id: "agent-diredawa",
+          name: "Official Agent — Dire Dawa Express",
+          badge: "24/7",
+          agentName: "Robel Girma (Verified Agent #112)",
+          agentPhone: "+251933610942",
+          telegramHandle: "@Dire_ExpressPay"
+        }
+      ]
+    };
+
+    let selectedPayCat = "Bank Deposit";
+    let editingChannelIndex = -1;
+
+    function getAdminDepositChannels() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return cfg.depositChannels || JSON.parse(JSON.stringify(defaultAdminDepositChannels));
+    }
+
+    function saveAdminDepositChannels(channelsObj) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.depositChannels = channelsObj;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderPaymentMethodsManager();
+    }
+
+    function saveEnabledCategories() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.enabledDepositCategories = {
+        "Bank Deposit": document.getElementById('catEnableBank').checked,
+        "USDT Deposit": document.getElementById('catEnableUsdt').checked,
+        "Agent Deposit": document.getElementById('catEnableAgent').checked
+      };
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      showToast('Deposit category visibility updated');
+    }
+
+    ['catEnableBank', 'catEnableUsdt', 'catEnableAgent'].forEach(id => {
+      document.getElementById(id).addEventListener('change', saveEnabledCategories);
+    });
+
+    function openChannelEditor(idx) {
+      editingChannelIndex = idx;
+      const all = getAdminDepositChannels();
+      const list = all[selectedPayCat] || [];
+      const item = idx >= 0 ? list[idx] : {};
+
+      document.getElementById('channelEditorHeading').textContent =
+        idx >= 0 ? `Edit ${selectedPayCat} Option` : `Add New ${selectedPayCat} Option`;
+
+      const fieldsEl = document.getElementById('channelEditorFields');
+      if (selectedPayCat === "Bank Deposit") {
+        fieldsEl.innerHTML = `
+          <label class="field-label">Bank / Service Name *</label>
+          <input type="text" id="chFieldName" class="field-input" value="${item.name || ''}" placeholder="e.g. Commercial Bank of Ethiopia (CBE)">
+          <label class="field-label">Badge Label</label>
+          <input type="text" id="chFieldBadge" class="field-input" value="${item.badge || 'Instant'}" placeholder="e.g. Instant / Fast / 24/7">
+          <label class="field-label">Account Holder Name *</label>
+          <input type="text" id="chFieldAccName" class="field-input" value="${item.accountName || ''}" placeholder="e.g. MERCHANT TRADING PLC">
+          <label class="field-label">Account Number / Phone *</label>
+          <input type="text" id="chFieldAccNum" class="field-input" value="${item.accountNumber || ''}" placeholder="e.g. 1000482910475">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="field-label">Extra Label</label>
+              <input type="text" id="chFieldExtraLabel" class="field-input" value="${item.extraLabel || 'Branch'}" placeholder="Branch / Till">
+            </div>
+            <div>
+              <label class="field-label">Extra Value</label>
+              <input type="text" id="chFieldExtraVal" class="field-input" value="${item.extraValue || ''}" placeholder="Adama Main">
+            </div>
+          </div>
+        `;
+      } else if (selectedPayCat === "USDT Deposit") {
+        fieldsEl.innerHTML = `
+          <label class="field-label">USDT Network Title *</label>
+          <input type="text" id="chFieldName" class="field-input" value="${item.name || ''}" placeholder="e.g. USDT - TRC20 (Tron Network)">
+          <label class="field-label">Badge Label</label>
+          <input type="text" id="chFieldBadge" class="field-input" value="${item.badge || '0 Fee'}" placeholder="e.g. 0 Fee / Fast">
+          <label class="field-label">Deposit Wallet Address *</label>
+          <input type="text" id="chFieldWallet" class="field-input" value="${item.walletAddress || ''}" placeholder="Paste destination wallet address">
+          <label class="field-label">Exchange Rate Note</label>
+          <input type="text" id="chFieldRate" class="field-input" value="${item.rateNote || '1 USDT = 125.00 ETB (or 1:1 USD)'}" placeholder="e.g. 1 USDT = 125.00 ETB">
+        `;
+      } else {
+        fieldsEl.innerHTML = `
+          <label class="field-label">Agent Title *</label>
+          <input type="text" id="chFieldName" class="field-input" value="${item.name || ''}" placeholder="e.g. Official Agent — Adama Center">
+          <label class="field-label">Badge Label</label>
+          <input type="text" id="chFieldBadge" class="field-input" value="${item.badge || 'Online'}" placeholder="e.g. Online / 24/7">
+          <label class="field-label">Agent Full Name &amp; ID *</label>
+          <input type="text" id="chFieldAgentName" class="field-input" value="${item.agentName || ''}" placeholder="e.g. Dawit Bekele (Verified Agent #104)">
+          <label class="field-label">Agent Phone Number *</label>
+          <input type="text" id="chFieldAgentPhone" class="field-input" value="${item.agentPhone || ''}" placeholder="e.g. +251911248390">
+          <label class="field-label">Telegram Handle</label>
+          <input type="text" id="chFieldAgentTg" class="field-input" value="${item.telegramHandle || ''}" placeholder="e.g. @Adama_PayAgent">
+        `;
+      }
+
+      document.getElementById('channelEditorBox').style.display = 'block';
+    }
+
+    window.editDepositChannel = function (idx) {
+      openChannelEditor(idx);
+    };
+
+    window.deleteDepositChannel = function (idx) {
+      const all = getAdminDepositChannels();
+      const list = all[selectedPayCat] || [];
+      if (list.length <= 1) {
+        showToast('Keep at least 1 option in this category');
+        return;
+      }
+      list.splice(idx, 1);
+      all[selectedPayCat] = list;
+      saveAdminDepositChannels(all);
+      showToast('Payment option deleted');
+    };
+
+    document.getElementById('openNewChannelFormBtn').addEventListener('click', () => openChannelEditor(-1));
+    document.getElementById('cancelChannelItemBtn').addEventListener('click', () => {
+      document.getElementById('channelEditorBox').style.display = 'none';
+    });
+
+    document.getElementById('saveChannelItemBtn').addEventListener('click', () => {
+      const name = document.getElementById('chFieldName').value.trim();
+      const badge = document.getElementById('chFieldBadge').value.trim() || 'Active';
+      if (!name) { showToast('Please enter a channel name'); return; }
+
+      const all = getAdminDepositChannels();
+      const list = all[selectedPayCat] || [];
+      const existingId = editingChannelIndex >= 0 ? list[editingChannelIndex].id : ('ch-' + Date.now());
+      let entry = { id: existingId, name, badge };
+
+      if (selectedPayCat === "Bank Deposit") {
+        const accountName = document.getElementById('chFieldAccName').value.trim();
+        const accountNumber = document.getElementById('chFieldAccNum').value.trim();
+        if (!accountName || !accountNumber) {
+          showToast('Account holder name and account number are required');
+          return;
+        }
+        entry.accountName = accountName;
+        entry.accountNumber = accountNumber;
+        entry.extraLabel = document.getElementById('chFieldExtraLabel').value.trim() || 'Branch';
+        entry.extraValue = document.getElementById('chFieldExtraVal').value.trim() || 'Main';
+      } else if (selectedPayCat === "USDT Deposit") {
+        const walletAddress = document.getElementById('chFieldWallet').value.trim();
+        if (!walletAddress) {
+          showToast('USDT wallet address is required');
+          return;
+        }
+        entry.walletAddress = walletAddress;
+        entry.rateNote = document.getElementById('chFieldRate').value.trim() || '1 USDT = 1.00';
+      } else {
+        const agentName = document.getElementById('chFieldAgentName').value.trim();
+        const agentPhone = document.getElementById('chFieldAgentPhone').value.trim();
+        if (!agentName || !agentPhone) {
+          showToast('Agent name and phone number are required');
+          return;
+        }
+        entry.agentName = agentName;
+        entry.agentPhone = agentPhone;
+        entry.telegramHandle = document.getElementById('chFieldAgentTg').value.trim() || '@SupportAgent';
+      }
+
+      if (editingChannelIndex >= 0) {
+        list[editingChannelIndex] = entry;
+      } else {
+        list.push(entry);
+      }
+
+      all[selectedPayCat] = list;
+      saveAdminDepositChannels(all);
+      document.getElementById('channelEditorBox').style.display = 'none';
+      showToast('Payment method saved & synced');
+    });
+
+    document.querySelectorAll('.pay-cat-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.pay-cat-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        selectedPayCat = tab.dataset.cat;
+        document.getElementById('channelEditorBox').style.display = 'none';
+        renderPaymentMethodsManager();
+      });
+    });
+
+    document.getElementById('resetDepositChannelsBtn').addEventListener('click', () => {
+      saveAdminDepositChannels(JSON.parse(JSON.stringify(defaultAdminDepositChannels)));
+      document.getElementById('channelEditorBox').style.display = 'none';
+      showToast('Deposit channels reset to defaults');
+    });
+
+    function renderPaymentMethodsManager() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const enabledCats = cfg.enabledDepositCategories || {
+        "Bank Deposit": true,
+        "USDT Deposit": true,
+        "Agent Deposit": true
+      };
+      document.getElementById('catEnableBank').checked = enabledCats["Bank Deposit"] !== false;
+      document.getElementById('catEnableUsdt').checked = enabledCats["USDT Deposit"] !== false;
+      document.getElementById('catEnableAgent').checked = enabledCats["Agent Deposit"] !== false;
+
+      document.getElementById('activePayCatTitle').textContent = `${selectedPayCat} Channels`;
+      const all = getAdminDepositChannels();
+      const list = all[selectedPayCat] || [];
+
+      document.getElementById('adminDepositChannelsList').innerHTML = list.map((item, idx) => {
+        let details = '';
+        if (selectedPayCat === "Bank Deposit") {
+          details = `Holder: <strong>${item.accountName}</strong> &bull; Acc: <strong>${item.accountNumber}</strong> (${item.extraValue || 'Main'})`;
+        } else if (selectedPayCat === "USDT Deposit") {
+          details = `Address: <strong style="word-break:break-all;">${item.walletAddress}</strong><br>${item.rateNote || ''}`;
+        } else {
+          details = `Agent: <strong>${item.agentName}</strong> &bull; Tel: <strong>${item.agentPhone}</strong> (${item.telegramHandle || ''})`;
+        }
+
+        return `
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:13px;color:#0f172a;">${item.name}</strong>
+              <span class="badge badge-active">${item.badge || 'Active'}</span>
+            </div>
+            <div style="font-size:12px;color:#475569;margin-bottom:8px;line-height:1.4;">${details}</div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline" style="height:28px;font-size:11px;" onclick="editDepositChannel(${idx})">Edit Details</button>
+              <button type="button" class="btn btn-reject" style="height:28px;font-size:11px;" onclick="deleteDepositChannel(${idx})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- 10. Direct User Messages (Two-Way Chat + Previous Conversation History) ---
+    function renderAdminChats() {
+      const threads = JSON.parse(localStorage.getItem('supportChats') || '{}');
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      const activePh = localStorage.getItem('userPhone') || '63636536363';
+      const allPhones = Array.from(new Set([activePh, ...Object.keys(users), ...Object.keys(threads)]));
+
+      document.getElementById('chatThreadCount').textContent = `${allPhones.length} user(s)`;
+      const sel = document.getElementById('adminChatUserSelect');
+      const prevSelected = sel.value || activePh;
+
+      sel.innerHTML = allPhones.map(ph => {
+        const unread = (threads[ph] || []).filter(m => m.sender === 'user' && m.unreadByAdmin).length;
+        return `<option value="${ph}" ${ph === prevSelected ? 'selected' : ''}>${ph}${unread > 0 ? ` (${unread} new)` : ''}</option>`;
+      }).join('');
+
+      const selectedUser = sel.value || activePh;
+      const msgs = threads[selectedUser] || [];
+
+      let changed = false;
+      msgs.forEach(m => {
+        if (m.sender === 'user' && m.unreadByAdmin) {
+          m.unreadByAdmin = false;
+          changed = true;
+        }
+      });
+      if (changed) {
+        threads[selectedUser] = msgs;
+        localStorage.setItem('supportChats', JSON.stringify(threads));
+      }
+
+      const box = document.getElementById('adminChatHistoryBox');
+      if (msgs.length === 0) {
+        box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;padding:16px;">No previous direct messages with this user yet.</div>';
+      } else {
+        box.innerHTML = '<div style="text-align:center;font-size:11px;color:#64748b;background:#e2e8f0;padding:2px 8px;border-radius:999px;align-self:center;">Previous Conversation History</div>' +
+          msgs.map(m => `
+            <div style="align-self:${m.sender === 'admin' ? 'flex-end' : 'flex-start'};max-width:82%;background:${m.sender === 'admin' ? '#2563eb' : '#ffffff'};color:${m.sender === 'admin' ? '#fff' : '#0f172a'};padding:7px 11px;border-radius:10px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+              <div style="font-size:10px;opacity:0.75;margin-bottom:2px;">${m.sender === 'admin' ? 'Admin (You)' : selectedUser} &bull; ${m.time}</div>
+              <div>${m.text}</div>
+            </div>
+          `).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    document.getElementById('adminChatUserSelect').addEventListener('change', renderAdminChats);
+    document.getElementById('adminSendReplyBtn').addEventListener('click', () => {
+      const targetUser = document.getElementById('adminChatUserSelect').value;
+      const input = document.getElementById('adminReplyInput');
+      const text = input.value.trim();
+      if (!targetUser || !text) return;
+
+      const threads = JSON.parse(localStorage.getItem('supportChats') || '{}');
+      if (!threads[targetUser]) threads[targetUser] = [];
+      threads[targetUser].push({
+        sender: 'admin',
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      localStorage.setItem('supportChats', JSON.stringify(threads));
+      input.value = '';
+      showToast(`Direct message sent to ${targetUser}`);
+      renderAdminChats();
+    });
+
+    // --- 11. Bulk & Specific User Notifications ---
+    function renderAdminNotifications() {
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      const activePh = localStorage.getItem('userPhone') || '63636536363';
+      const allPhones = Array.from(new Set([activePh, ...Object.keys(users)]));
+
+      const userSel = document.getElementById('notifUserSelect');
+      const prevVal = userSel.value || activePh;
+      userSel.innerHTML = allPhones.map(ph => `<option value="${ph}" ${ph === prevVal ? 'selected' : ''}>${ph}</option>`).join('');
+
+      const list = JSON.parse(localStorage.getItem('adminNotifications') || '[]');
+      document.getElementById('notifSentCount').textContent = `${list.length} sent`;
+
+      const histEl = document.getElementById('adminNotifHistoryList');
+      if (list.length === 0) {
+        histEl.innerHTML = '<div style="font-size:13px;color:#64748b;">No notifications sent yet.</div>';
+        return;
+      }
+
+      histEl.innerHTML = list.map(n => `
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-id">${n.title}</span>
+            <span class="badge ${n.targetType === 'all' ? 'badge-active' : 'badge-pending'}">
+              ${n.targetType === 'all' ? 'Bulk (All Users)' : 'User: ' + n.targetPhone}
+            </span>
+          </div>
+          <div class="item-meta">${n.body}<br><span style="font-size:11px;color:#94a3b8;">${n.time}</span></div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-reject" onclick="deleteAdminNotif('${n.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.deleteAdminNotif = function (id) {
+      const list = JSON.parse(localStorage.getItem('adminNotifications') || '[]').filter(n => n.id !== id);
+      localStorage.setItem('adminNotifications', JSON.stringify(list));
+      showToast('Notification deleted');
+      renderAdminNotifications();
+    };
+
+    document.getElementById('notifTargetTypeSelect').addEventListener('change', (e) => {
+      document.getElementById('specificUserSelectWrap').style.display = e.target.value === 'specific' ? 'block' : 'none';
+    });
+
+    document.getElementById('sendNotifBtn').addEventListener('click', () => {
+      const targetType = document.getElementById('notifTargetTypeSelect').value;
+      const targetPhone = document.getElementById('notifUserSelect').value;
+      const title = document.getElementById('notifTitleInput').value.trim();
+      const body = document.getElementById('notifBodyInput').value.trim();
+
+      if (!title || !body) {
+        showToast('Enter both notification title and message');
+        return;
+      }
+
+      const list = JSON.parse(localStorage.getItem('adminNotifications') || '[]');
+      list.unshift({
+        id: 'NTF-' + Date.now(),
+        targetType,
+        targetPhone: targetType === 'specific' ? targetPhone : '',
+        title,
+        body,
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('adminNotifications', JSON.stringify(list));
+
+      document.getElementById('notifTitleInput').value = '';
+      document.getElementById('notifBodyInput').value = '';
+      showToast(targetType === 'all' ? 'Bulk notification sent to all users' : `Notification sent to ${targetPhone}`);
+      renderAdminNotifications();
+    });
+
+    document.getElementById('clearNotifsBtn').addEventListener('click', () => {
+      localStorage.setItem('adminNotifications', '[]');
+      showToast('All notifications cleared');
+      renderAdminNotifications();
+    });
+
+    // --- 12. Per-User Lucky Spin Control & Next Spin Determination ---
+    const defaultAdminSpinCfg = {
+      enabled: true,
+      defaultSpins: 3,
+      prizes: [
+        { id: 'sp1', label: '+20.00 Cash', type: 'Cash Bonus', value: 20, weight: 30, color: '#3b82f6' },
+        { id: 'sp2', label: '+50.00 Cash', type: 'Cash Bonus', value: 50, weight: 20, color: '#10b981' },
+        { id: 'sp3', label: '+1 Free Spin', type: 'Extra Spin', value: 1, weight: 25, color: '#f59e0b' },
+        { id: 'sp4', label: '+100.00 Cash', type: 'Cash Bonus', value: 100, weight: 12, color: '#8b5cf6' },
+        { id: 'sp5', label: 'Try Again', type: 'No Prize', value: 0, weight: 10, color: '#64748b' },
+        { id: 'sp6', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 3, color: '#ef4444' }
+      ]
+    };
+
+    function getAdminSpinCfg() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length > 0)
+        ? cfg.spinConfig
+        : JSON.parse(JSON.stringify(defaultAdminSpinCfg));
+    }
+
+    function saveAdminSpinCfg(spinCfg) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.spinConfig = spinCfg;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderAdminSpinPanel();
+    }
+
+    window.removeSpinPrize = function (idx) {
+      const spinCfg = getAdminSpinCfg();
+      if (spinCfg.prizes.length <= 2) {
+        showToast('Keep at least 2 reward slices');
+        return;
+      }
+      spinCfg.prizes.splice(idx, 1);
+      saveAdminSpinCfg(spinCfg);
+    };
+
+    window.openUserSpinControl = function (phone) {
+      document.querySelector('.nav-btn[data-view="support-spin"]').click();
+      const sel = document.getElementById('spinUserSelect');
+      sel.value = phone;
+      loadSelectedUserSpinFields();
+    };
+
+    function loadSelectedUserSpinFields() {
+      const sel = document.getElementById('spinUserSelect');
+      const targetPhone = sel.value;
+      if (!targetPhone) return;
+
+      const allCtrls = JSON.parse(localStorage.getItem('userSpinControls') || '{}');
+      const uCtrl = allCtrls[targetPhone] || {};
+      const spinCfg = getAdminSpinCfg();
+
+      document.getElementById('userSpinEnabledCheck').checked = typeof uCtrl.enabled === 'boolean' ? uCtrl.enabled : true;
+
+      const storedSpins = localStorage.getItem(`userSpins_${targetPhone}`);
+      const curSpins = storedSpins !== null ? parseInt(storedSpins, 10) : (spinCfg.defaultSpins ?? 3);
+      document.getElementById('userSpinRemainingInput').value = curSpins;
+
+      const nextSel = document.getElementById('userNextSpinSelect');
+      nextSel.innerHTML = `<option value="">Auto (Weighted Random)</option>` +
+        spinCfg.prizes.map(p => `<option value="${p.id}" ${uCtrl.nextPrizeId === p.id ? 'selected' : ''}>Force Next Spin: ${p.label} (${p.type})</option>`).join('');
+    }
+
+    function renderAdminSpinPanel() {
+      const spinCfg = getAdminSpinCfg();
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      const activePh = localStorage.getItem('userPhone') || '63636536363';
+      const allPhones = Array.from(new Set([activePh, ...Object.keys(users)]));
+
+      const sel = document.getElementById('spinUserSelect');
+      const prevUser = sel.value || activePh;
+      sel.innerHTML = allPhones.map(ph => {
+        const sp = localStorage.getItem(`userSpins_${ph}`);
+        const countTag = sp !== null ? ` (${sp} spins)` : '';
+        return `<option value="${ph}" ${ph === prevUser ? 'selected' : ''}>${ph}${countTag}</option>`;
+      }).join('');
+
+      loadSelectedUserSpinFields();
+
+      document.getElementById('adminSpinPrizesList').innerHTML = spinCfg.prizes.map((p, idx) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:7px 10px;font-size:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:12px;height:12px;border-radius:50%;background:${p.color};display:inline-block;"></span>
+            <div>
+              <strong>${p.label}</strong> &bull; ${p.type} (Val: ${p.value}, Wt: ${p.weight})
+            </div>
+          </div>
+          <button type="button" class="btn btn-reject" style="height:24px;padding:0 8px;font-size:11px;" onclick="removeSpinPrize(${idx})">&times;</button>
+        </div>
+      `).join('');
+
+      const logs = JSON.parse(localStorage.getItem('spinLogs') || '[]');
+      document.getElementById('adminSpinLogsList').innerHTML = logs.length
+        ? logs.slice(0, 12).map(l => `<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;"><strong>${l.phone}</strong> won <strong>${l.prizeLabel}</strong> (${l.prizeType}) &bull; ${l.time}</div>`).join('')
+        : 'No spins recorded yet.';
+    }
+
+    document.getElementById('spinUserSelect').addEventListener('change', loadSelectedUserSpinFields);
+
+    document.getElementById('plusOneUserSpinBtn').addEventListener('click', () => {
+      const inp = document.getElementById('userSpinRemainingInput');
+      inp.value = (parseInt(inp.value, 10) || 0) + 1;
+    });
+
+    document.getElementById('saveUserSpinCtrlBtn').addEventListener('click', () => {
+      const targetPhone = document.getElementById('spinUserSelect').value;
+      if (!targetPhone) return;
+
+      const enabled = document.getElementById('userSpinEnabledCheck').checked;
+      const spinsVal = Math.max(0, parseInt(document.getElementById('userSpinRemainingInput').value, 10) || 0);
+      const nextPrizeId = document.getElementById('userNextSpinSelect').value;
+
+      localStorage.setItem(`userSpins_${targetPhone}`, String(spinsVal));
+      const allCtrls = JSON.parse(localStorage.getItem('userSpinControls') || '{}');
+      allCtrls[targetPhone] = {
+        enabled,
+        nextPrizeId: nextPrizeId || ''
+      };
+      localStorage.setItem('userSpinControls', JSON.stringify(allCtrls));
+
+      showToast(`Saved Spin Control for ${targetPhone}`);
+      renderAdminSpinPanel();
+    });
+
+    document.getElementById('addSpinPrizeBtn').addEventListener('click', () => {
+      const label = document.getElementById('newPrizeLabel').value.trim();
+      const type = document.getElementById('newPrizeType').value;
+      const value = parseFloat(document.getElementById('newPrizeValue').value) || 0;
+      const weight = parseInt(document.getElementById('newPrizeWeight').value, 10) || 10;
+      const color = document.getElementById('newPrizeColor').value || '#3b82f6';
+      if (!label) { showToast('Enter a reward label'); return; }
+
+      const spinCfg = getAdminSpinCfg();
+      spinCfg.prizes.push({ id: 'sp-' + Date.now(), label, type, value, weight, color });
+      saveAdminSpinCfg(spinCfg);
+      document.getElementById('newPrizeLabel').value = '';
+      showToast('Reward slice added');
+    });
+
+    // --- 13. Bridge Sync Button ---
+    const syncBtnEl = document.getElementById('forceCloudSyncBtn');
+    if (syncBtnEl) {
+      syncBtnEl.addEventListener('click', async () => {
+        if (window.AppBridge) {
+          await window.AppBridge.syncNow();
+        }
+        renderAll();
+        showToast('Synced');
+      });
+    }
+
+    // --- 14. Master Dashboard Render ---
+    function renderAll() {
+      const bal = parseFloat(localStorage.getItem('userBalance') || '0');
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const rcgReqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
+      const wdReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      const orders = JSON.parse(localStorage.getItem('ordersList') || '[]');
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+
+      document.getElementById('kpiBalance').textContent = bal.toFixed(2);
+      document.getElementById('kpiPendingRcg').textContent = rcgReqs.filter(r => r.status === 'pending').length;
+      document.getElementById('kpiPendingWd').textContent = wdReqs.filter(w => w.status === 'pending').length;
+
+      if (cfg.commissionRate) document.getElementById('cfgCommission').value = cfg.commissionRate;
+      if (cfg.noticeText) document.getElementById('cfgNotice').value = cfg.noticeText;
+      renderBannerManager();
+      renderPaymentMethodsManager();
+
+      // Render Recharges
+      const rcgEl = document.getElementById('rcgList');
+      rcgEl.innerHTML = rcgReqs.length ? rcgReqs.map(r => `
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-id">${r.id} &bull; ${r.phone}</span>
+            <span class="badge badge-${r.status}">${r.status}</span>
+          </div>
+          <div class="item-meta">
+            Amount: <strong>${Number(r.amount).toFixed(2)}</strong> &bull; ${r.method}<br>
+            ${r.senderInfo ? `Sender: <strong>${r.senderInfo}</strong> &bull; ` : ''}
+            ${r.txRef ? `Ref/TXID: <strong>${r.txRef}</strong><br>` : ''}
+            Time: ${r.time}
+            ${r.proofImage ? `<div style="margin-top:6px;"><img src="${r.proofImage}" alt="Receipt" style="max-width:140px;max-height:90px;border-radius:6px;border:1px solid #cbd5e1;"></div>` : ''}
+          </div>
+          ${r.status === 'pending' ? `
+            <div class="item-actions">
+              <button type="button" class="btn btn-approve" onclick="handleRecharge('${r.id}', 'approved')">Approve &amp; Credit</button>
+              <button type="button" class="btn btn-reject" onclick="handleRecharge('${r.id}', 'rejected')">Reject</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : '<div style="font-size:13px;color:#64748b;">No recharge requests.</div>';
+
+      // Render Withdrawals
+      const wdEl = document.getElementById('wdList');
+      wdEl.innerHTML = wdReqs.length ? wdReqs.map(w => `
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-id">${w.id} &bull; ${w.phone}</span>
+            <span class="badge badge-${w.status}">${w.status}</span>
+          </div>
+          <div class="item-meta">
+            Amount: <strong>${Number(w.amount).toFixed(2)}</strong> &bull; ${w.time}<br>
+            Method: <strong>${w.paymentMethod || w.bankName || '-'}</strong> &bull; Account No: <strong>${w.accountNum || '-'}</strong>
+          </div>
+          ${w.status === 'pending' ? `
+            <div class="item-actions">
+              <button type="button" class="btn btn-approve" onclick="handleWithdrawal('${w.id}', 'approved')">Approve</button>
+              <button type="button" class="btn btn-reject" onclick="handleWithdrawal('${w.id}', 'rejected')">Reject &amp; Refund</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : '<div style="font-size:13px;color:#64748b;">No withdrawal requests.</div>';
+
+      // Ensure active user is reflected in registeredUsers
+      const activePh = localStorage.getItem('userPhone');
+      if (activePh) {
+        if (!users[activePh]) {
+          users[activePh] = {
+            inviteCode: localStorage.getItem('userInviteCode') || '849201',
+            balance: bal,
+            blocked: false,
+            createdAt: new Date().toLocaleString()
+          };
+        } else {
+          users[activePh].balance = bal;
+        }
+        localStorage.setItem('registeredUsers', JSON.stringify(users));
+      }
+      if (Object.keys(users).length === 0) {
+        users['09453459459'] = {
+          inviteCode: '849201',
+          balance: bal,
+          blocked: false,
+          createdAt: 'Default Account'
+        };
+        localStorage.setItem('registeredUsers', JSON.stringify(users));
+      }
+
+      const allUserEntries = Object.entries(users);
+      document.getElementById('kpiTotalUsers').textContent = allUserEntries.length;
+      document.getElementById('overviewUserCount').textContent = allUserEntries.length;
+      document.getElementById('usersTabCount').textContent = allUserEntries.length;
+
+      document.getElementById('overviewUsersList').innerHTML = allUserEntries.map(([ph, u]) => {
+        const uBal = (ph === activePh ? bal : Number(u.balance || 0)).toFixed(2);
+        const isCurrent = ph === activePh;
+        return `
+          <div class="item-row">
+            <div class="item-top">
+              <span class="item-id">${ph} ${isCurrent ? '<span style="font-size:11px;color:#2563eb;">(Online)</span>' : ''}</span>
+              <span class="badge ${u.blocked ? 'badge-blocked' : 'badge-active'}">${u.blocked ? 'Blocked' : 'Active'}</span>
+            </div>
+            <div class="item-meta" style="margin-bottom:4px;">
+              Balance: <strong>${uBal}</strong> &bull; Invite Code: <strong>${u.inviteCode || '849201'}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const q = (document.getElementById('userSearchInput')?.value || '').trim().toLowerCase();
+      const filteredUsers = allUserEntries.filter(([ph, u]) =>
+        ph.toLowerCase().includes(q) || String(u.inviteCode || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('usersList').innerHTML = filteredUsers.length ? filteredUsers.map(([ph, u]) => {
+        const uBal = (ph === activePh ? bal : Number(u.balance || 0)).toFixed(2);
+        const isCurrent = ph === activePh;
+        return `
+          <div class="item-row">
+            <div class="item-top">
+              <span class="item-id">${ph} ${isCurrent ? '<span style="font-size:11px;color:#2563eb;">(Active Session)</span>' : ''}</span>
+              <span class="badge ${u.blocked ? 'badge-blocked' : 'badge-active'}">${u.blocked ? 'Blocked' : 'Active'}</span>
+            </div>
+            <div class="item-meta">
+              Balance: <strong>${uBal}</strong> &bull; Invite Code: <strong>${u.inviteCode || '849201'}</strong><br>
+              Registered: ${u.createdAt || 'N/A'} ${u.invitedBy ? '&bull; Referred by: ' + u.invitedBy : ''}
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-outline" onclick="editUserBalance('${ph}')">Set Balance</button>
+              <button type="button" class="btn btn-outline" onclick="openUserSpinControl('${ph}')">Spin Control</button>
+              <button type="button" class="btn btn-outline" onclick="resetUserPin('${ph}')">Reset PIN</button>
+              <button type="button" class="btn ${u.blocked ? 'btn-approve' : 'btn-reject'}" onclick="toggleUserBlock('${ph}')">
+                ${u.blocked ? 'Unblock' : 'Suspend'}
+              </button>
+              <button type="button" class="btn btn-outline" style="color:#dc2626;" onclick="deleteUser('${ph}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div style="font-size:13px;color:#64748b;">No matching users found.</div>';
+
+      const ordersMarkup = orders.length ? orders.map(o => `
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-id">${o.id}</span>
+            <span class="badge badge-${o.status}">${o.status}</span>
+          </div>
+          <div class="item-meta">Order: ${Number(o.amount).toFixed(2)} &bull; Commission: +${Number(o.commission).toFixed(2)} &bull; ${o.time}</div>
+        </div>
+      `).join('') : '<div style="font-size:13px;color:#64748b;">No grab orders yet.</div>';
+
+      document.getElementById('dashboardOrdersList').innerHTML = ordersMarkup;
+      document.getElementById('adminAllOrders').innerHTML = ordersMarkup;
+      renderAdminTasks();
+      renderAdminChats();
+      renderAdminNotifications();
+      renderAdminSpinPanel();
+    }
+
+    renderAll();
+    window.addEventListener('storage', renderAll);
   </script>
   <script src="i18n.js"></script>
 </body>
