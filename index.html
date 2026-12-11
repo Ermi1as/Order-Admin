@@ -336,8 +336,8 @@
     <!-- 2. Approvals (Recharge & Withdrawal) -->
     <section class="view" id="view-approvals">
       <div class="sub-tabs">
-        <button type="button" class="sub-tab active" data-sub="rcg">Recharge Requests</button>
-        <button type="button" class="sub-tab" data-sub="wd">Withdrawal Requests</button>
+        <button type="button" class="sub-tab active" data-sub="rcg" id="rcgSubTabBtn">Recharge Requests (0)</button>
+        <button type="button" class="sub-tab" data-sub="wd" id="wdSubTabBtn">Withdrawal Requests (0)</button>
       </div>
 
       <div class="card" id="rcgCard">
@@ -1803,8 +1803,14 @@
       const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
 
       document.getElementById('kpiBalance').textContent = bal.toFixed(2);
-      document.getElementById('kpiPendingRcg').textContent = rcgReqs.filter(r => r.status === 'pending').length;
-      document.getElementById('kpiPendingWd').textContent = wdReqs.filter(w => w.status === 'pending').length;
+      const pendingRcgCount = rcgReqs.filter(r => r.status === 'pending').length;
+      const pendingWdCount = wdReqs.filter(w => w.status === 'pending').length;
+      document.getElementById('kpiPendingRcg').textContent = pendingRcgCount;
+      document.getElementById('kpiPendingWd').textContent = pendingWdCount;
+      const rcgTabEl = document.getElementById('rcgSubTabBtn');
+      const wdTabEl = document.getElementById('wdSubTabBtn');
+      if (rcgTabEl) rcgTabEl.textContent = `Recharge Requests (${pendingRcgCount > 0 ? pendingRcgCount + ' new / ' : ''}${rcgReqs.length})`;
+      if (wdTabEl) wdTabEl.textContent = `Withdrawal Requests (${pendingWdCount > 0 ? pendingWdCount + ' new / ' : ''}${wdReqs.length})`;
 
       if (cfg.commissionRate) document.getElementById('cfgCommission').value = cfg.commissionRate;
       if (cfg.noticeText) document.getElementById('cfgNotice').value = cfg.noticeText;
