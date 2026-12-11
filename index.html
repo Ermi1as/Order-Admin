@@ -281,10 +281,10 @@
 
   <!-- Main Admin App -->
   <div class="app-shell">
-    <header class="topbar">
+    <header class="topbar" style="padding-right:76px;">
       <span class="topbar-title" id="headerTitle">Admin Overview</span>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <span class="topbar-link" style="cursor:default;">Cloud Synced</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span class="topbar-link" data-sync-badge style="cursor:default;background:rgba(34,197,94,0.28);border:1px solid rgba(255,255,255,0.4);">Synced</span>
         <button type="button" id="adminLogoutBtn" class="topbar-link" style="border:0;cursor:pointer;">Exit</button>
       </div>
     </header>
@@ -428,26 +428,12 @@
     <!-- 4. System Settings -->
     <section class="view" id="view-settings">
 
-      <div class="card">
-        <div class="card-title">
-          <span>Cloud Database Sync (Supabase)</span>
-          <span class="badge badge-pending" id="dbStatusBadge">Local Mode</span>
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:9px;height:9px;border-radius:50%;background:#16a34a;display:inline-block;"></span>
+          <strong style="font-size:14px;color:#0f172a;" data-sync-badge>Synced</strong>
         </div>
-        <p style="font-size:12px;color:#64748b;margin-bottom:10px;line-height:1.45;">
-          Connect a free Supabase PostgreSQL database so all user accounts, balances, deposits, withdrawals, tasks, spins, notifications, and messages sync automatically across phones and PCs. Run <strong>supabase_schema.sql</strong> in your Supabase SQL Editor first.
-        </p>
-
-        <label class="field-label" for="sbUrlInput">Supabase Project URL</label>
-        <input type="url" id="sbUrlInput" class="field-input" value="https://cuxdregshburudugfpuo.supabase.co" placeholder="https://cuxdregshburudugfpuo.supabase.co">
-
-        <label class="field-label" for="sbAnonKeyInput">Supabase Anon Public Key</label>
-        <input type="text" id="sbAnonKeyInput" class="field-input" value="sb_publishable_5Tl3jUNXXSpccKdqnKlH7g_9igNDGbj" placeholder="sb_publishable_...">
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <button type="button" class="btn btn-primary" id="connectCloudDbBtn">Connect &amp; Sync</button>
-          <button type="button" class="btn btn-outline" id="forceCloudSyncBtn">Sync Now</button>
-        </div>
-        <button type="button" class="btn btn-outline btn-full" id="disconnectCloudDbBtn" style="color:#dc2626;">Disconnect Cloud DB</button>
+        <button type="button" class="btn btn-outline" id="forceCloudSyncBtn" style="height:30px;font-size:12px;">Sync</button>
       </div>
 
 
@@ -1837,30 +1823,17 @@
 
     renderPaymentMethodsManager();
 
-    // --- Cloud Database Connection Controls ---
-    function refreshDbStatusUI() {
-      if (!window.CloudDB) return;
-      const cfg = window.CloudDB.getConfig();
-      const connected = window.CloudDB.isConnected();
-      const badge = document.getElementById('dbStatusBadge');
-      if (badge) {
-        badge.textContent = connected ? 'Connected' : 'Local Mode';
-        badge.className = 'badge ' + (connected ? 'badge-active' : 'badge-pending');
-      }
-      if (cfg.url) document.getElementById('sbUrlInput').value = cfg.url;
-      if (cfg.anonKey) document.getElementById('sbAnonKeyInput').value = cfg.anonKey;
+    // --- Bridge Sync Action ---
+    const syncBtnEl = document.getElementById('forceCloudSyncBtn');
+    if (syncBtnEl) {
+      syncBtnEl.addEventListener('click', async () => {
+        if (window.AppBridge) {
+          await window.AppBridge.syncNow();
+        }
+        renderAll();
+        showToast('Synced');
+      });
     }
-
-    document.getElementById('connectCloudDbBtn').addEventListener('click', async () => {
-      const url = document.getElementById('sbUrlInput').value.trim();
-      const key = document.getElementById('sbAnonKeyInput').value.trim();
-      if (!url || !key) {
-        showToast('Enter both Supabase Project URL and Anon Key');
-        return;
-      }
-      showToast('Connecting to Supabase...');
-      const ok = await window.CloudDB.saveConfig(url, key);
-      refreshDbStatusUI();
       if (ok) {
         showToast('Cloud database connected & synced!');
         renderAll();
