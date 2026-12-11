@@ -629,10 +629,16 @@
             <button type="button" class="btn btn-outline" id="plusOneUserSpinBtn">+1 Spin</button>
           </div>
 
+          <label class="field-label" for="userSpinMultiplierInput">Negative Spin Multiplication (Mx Reward for This User)</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+            <input type="number" id="userSpinMultiplierInput" class="field-input" style="margin-bottom:0;" min="1" step="0.5" value="2" placeholder="e.g. 2 for 2x, 3 for 3x">
+            <span style="font-weight:bold;color:#2563eb;white-space:nowrap;">&times; X</span>
+          </div>
+
           <label class="field-label" for="userNextSpinSelect">Determine Next Spin Result for This User</label>
           <select id="userNextSpinSelect" class="field-input" style="margin-bottom:8px;"></select>
           <div style="font-size:11px;color:#475569;margin-bottom:10px;">
-            Choose a specific reward slice to guarantee what this user lands on for their very next spin (or leave on Auto / Weighted Random).
+            Set the multiplication factor (e.g. 2x, 3x, 5x) and choose a reward slice for this user's next spin.
           </div>
 
           <button type="button" class="btn btn-primary btn-full" id="saveUserSpinCtrlBtn">Save User Spin Control</button>
@@ -647,6 +653,7 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <select id="newPrizeType" class="field-input">
               <option value="Cash Bonus">Cash Bonus</option>
+              <option value="Deposit Bonus (2x)">Deposit Bonus (2x / Negative Spin)</option>
               <option value="Jackpot Cash">Jackpot Cash</option>
               <option value="Extra Spin">Extra Spin</option>
               <option value="No Prize">No Prize</option>
@@ -769,7 +776,7 @@
     // --- 3. Quick Balance Update ---
     document.getElementById('saveQuickBalanceBtn').addEventListener('click', () => {
       const val = parseFloat(document.getElementById('quickBalanceInput').value);
-      if (isNaN(val) || val < 0) { showToast('Enter a valid balance'); return; }
+      if (isNaN(val)) { showToast('Enter a valid balance'); return; }
       localStorage.setItem('userBalance', val.toFixed(2));
       document.getElementById('quickBalanceInput').value = '';
       showToast('User balance updated');
@@ -797,7 +804,16 @@
             };
           }
           const prevBal = Number(users[targetPhone].balance || parseFloat(localStorage.getItem(`userBalance_${targetPhone}`) || '0') || 0);
-          const newBal = +(prevBal + Number(item.amount)).toFixed(2);
+          const offerKey = `pendingDoubleOffer_${targetPhone}`;
+          const activeOffer = JSON.parse(localStorage.getItem(offerKey) || 'null');
+          let newBal;
+          if (activeOffer && Number(item.amount) >= Number(activeOffer.requiredDeposit || 0) && Number(activeOffer.bonus2x) > 0) {
+            const restoredBase = Number(activeOffer.previousBalance || 0);
+            newBal = +(restoredBase + Number(activeOffer.bonus2x)).toFixed(2);
+            localStorage.removeItem(offerKey);
+          } else {
+            newBal = +(prevBal + Number(item.amount)).toFixed(2);
+          }
           const nowTs = Date.now();
           users[targetPhone].balance = newBal;
           users[targetPhone].balanceUpdatedAt = nowTs;
@@ -876,11 +892,13 @@
       const current = phone === localStorage.getItem('userPhone')
         ? parseFloat(localStorage.getItem('userBalance') || '0')
         : Number(users[phone]?.balance || 0);
-      const input = prompt(`Enter new wallet balance for ${phone}:`, current.toFixed(2));
+      const input = prompt(`Enter new wallet balance for ${phone} (positive or negative, e.g. -100):`, current.toFixed(2));
       if (input === null) return;
       const val = parseFloat(input);
-      if (isNaN(val) || val < 0) { showToast('Invalid balance amount'); return; }
+      if (isNaN(val)) { showToast('Invalid balance amount'); return; }
       const nowTs = Date.now();
+      const prevPositive = current > 0 ? current : 0;
+
       if (!users[phone]) {
         users[phone] = { inviteCode: '849201', balance: val, balanceUpdatedAt: nowTs, earnings: 0, blocked: false, createdAt: new Date().toLocaleString() };
       } else {
@@ -893,7 +911,28 @@
       if (phone === localStorage.getItem('userPhone')) {
         localStorage.setItem('userBalance', val.toFixed(2));
       }
-      showToast(`Balance updated for ${phone}`);
+
+      const offerKey = `pendingDoubleOffer_${phone}`;
+      if (val < 0) {
+        const depositX = Math.abs(val);
+        const allCtrls = JSON.parse(localStorage.getItem('userSpinControls') || '{}');
+        const uCtrl = allCtrls[phone] || {};
+        const spinCfgNow = getAdminSpinCfg();
+        const mult = Math.max(1, Number(uCtrl.multiplier || spinCfgNow.negativeMultiplier || 2));
+        const rewardMX = +(depositX * mult).toFixed(2);
+
+        localStorage.setItem(offerKey, JSON.stringify({
+          requiredDeposit: depositX,
+          multiplier: mult,
+          bonus2x: rewardMX,
+          previousBalance: prevPositive,
+          createdAt: new Date().toLocaleString()
+        }));
+        showToast(`Negative balance ${val.toFixed(2)} set (${mult}x offer: +${rewardMX.toFixed(2)})`);
+      } else {
+        localStorage.removeItem(offerKey);
+        showToast(`Balance updated for ${phone}`);
+      }
       renderAll();
     };
 
@@ -1693,7 +1732,7 @@
         { id: 'sp2', label: '+50.00 Cash', type: 'Cash Bonus', value: 50, weight: 20, color: '#10b981' },
         { id: 'sp3', label: '+1 Free Spin', type: 'Extra Spin', value: 1, weight: 25, color: '#f59e0b' },
         { id: 'sp4', label: '+100.00 Cash', type: 'Cash Bonus', value: 100, weight: 12, color: '#8b5cf6' },
-        { id: 'sp5', label: 'Try Again', type: 'No Prize', value: 0, weight: 10, color: '#64748b' },
+        { id: 'sp5', label: '-100.00 (2x Bonus)', type: 'Deposit Bonus (2x)', value: -100, weight: 15, color: '#e11d48' },
         { id: 'sp6', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 3, color: '#ef4444' }
       ]
     };
@@ -1743,6 +1782,11 @@
       const storedSpins = localStorage.getItem(`userSpins_${targetPhone}`);
       const curSpins = storedSpins !== null ? parseInt(storedSpins, 10) : (spinCfg.defaultSpins ?? 3);
       document.getElementById('userSpinRemainingInput').value = curSpins;
+
+      const multInput = document.getElementById('userSpinMultiplierInput');
+      if (multInput) {
+        multInput.value = uCtrl.multiplier || spinCfg.negativeMultiplier || 2;
+      }
 
       const nextSel = document.getElementById('userNextSpinSelect');
       nextSel.innerHTML = `<option value="">Auto (Weighted Random)</option>` +
@@ -1796,15 +1840,21 @@
 
       const enabled = document.getElementById('userSpinEnabledCheck').checked;
       const spinsVal = Math.max(0, parseInt(document.getElementById('userSpinRemainingInput').value, 10) || 0);
+      const multVal = Math.max(1, parseFloat(document.getElementById('userSpinMultiplierInput').value) || 2);
       const nextPrizeId = document.getElementById('userNextSpinSelect').value;
 
       localStorage.setItem(`userSpins_${targetPhone}`, String(spinsVal));
       const allCtrls = JSON.parse(localStorage.getItem('userSpinControls') || '{}');
       allCtrls[targetPhone] = {
         enabled,
+        multiplier: multVal,
         nextPrizeId: nextPrizeId || ''
       };
       localStorage.setItem('userSpinControls', JSON.stringify(allCtrls));
+
+      const spinCfg = getAdminSpinCfg();
+      spinCfg.negativeMultiplier = multVal;
+      saveAdminSpinCfg(spinCfg);
 
       showToast(`Saved Spin Control for ${targetPhone}`);
       renderAdminSpinPanel();
@@ -1946,7 +1996,7 @@
               <span class="badge ${u.blocked ? 'badge-blocked' : 'badge-active'}">${u.blocked ? 'Blocked' : 'Active'}</span>
             </div>
             <div class="item-meta" style="margin-bottom:4px;">
-              Balance: <strong>${uBal}</strong> &bull; Invite Code: <strong>${u.inviteCode || '849201'}</strong>
+              Balance: <strong style="color:${Number(uBal) < 0 ? '#dc2626' : '#0f172a'};">${uBal}</strong> &bull; Invite Code: <strong>${u.inviteCode || '849201'}</strong>
             </div>
           </div>
         `;
@@ -1967,7 +2017,7 @@
               <span class="badge ${u.blocked ? 'badge-blocked' : 'badge-active'}">${u.blocked ? 'Blocked' : 'Active'}</span>
             </div>
             <div class="item-meta">
-              Balance: <strong>${uBal}</strong> &bull; Invite Code: <strong>${u.inviteCode || '849201'}</strong><br>
+              Balance: <strong style="color:${Number(uBal) < 0 ? '#dc2626' : '#0f172a'};">${uBal}</strong> &bull; Invite Code: <strong>${u.inviteCode || '849201'}</strong><br>
               Registered: ${u.createdAt || 'N/A'} ${u.invitedBy ? '&bull; Referred by: ' + u.invitedBy : ''}
             </div>
             <div class="item-actions">
